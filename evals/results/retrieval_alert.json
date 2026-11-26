@@ -1,0 +1,47 @@
+{
+  "n": 30,
+  "query": "alert only",
+  "hit_rate": {
+    "vector": {
+      "hit@1": 0.03333333333333333,
+      "hit@3": 0.2,
+      "hit@5": 0.26666666666666666
+    },
+    "bm25": {
+      "hit@1": 0.03333333333333333,
+      "hit@3": 0.13333333333333333,
+      "hit@5": 0.23333333333333334
+    },
+    "hybrid": {
+      "hit@1": 0.03333333333333333,
+      "hit@3": 0.2,
+      "hit@5": 0.23333333333333334
+    }
+  },
+  "hybrid_misses": [
+    "INC-001 expected autoscaling_not_triggering, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
+    "INC-003 expected database_deadlocks, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
+    "INC-004 expected database_replication_lag, got ['high_api_latency', 'high_cpu_usage', 'db_connection_pool_exhausted']",
+    "INC-006 expected disk_io_saturation, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-007 expected disk_space_full, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
+    "INC-008 expected dns_resolution_failure, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
+    "INC-009 expected expired_api_credentials, got ['high_api_latency', 'config_change_regression', 'db_connection_pool_exhausted']",
+    "INC-010 expected failed_deployment, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-011 expected file_descriptor_exhaustion, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
+    "INC-013 expected high_cpu_usage, got ['high_api_latency', 'db_connection_pool_exhausted', 'log_pipeline_delay']",
+    "INC-014 expected load_balancer_unhealthy_targets, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-015 expected log_pipeline_delay, got ['high_api_latency', 'config_change_regression', 'rate_limit_429_spike']",
+    "INC-016 expected memory_leak, got ['high_api_latency', 'config_change_regression', 'rate_limit_429_spike']",
+    "INC-017 expected message_queue_backlog, got ['high_api_latency', 'db_connection_pool_exhausted', 'rate_limit_429_spike']",
+    "INC-018 expected network_packet_loss, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-019 expected oom_killed_container, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-020 expected pod_crashloopbackoff, got ['high_api_latency', 'high_cpu_usage', 'slow_database_queries']",
+    "INC-021 expected rate_limit_429_spike, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-022 expected redis_cache_cold_start, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
+    "INC-023 expected slow_database_queries, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
+    "INC-024 expected ssl_certificate_expiry, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
+    "INC-026 expected autoscaling_not_triggering, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-028 expected database_deadlocks, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+    "INC-029 expected database_replication_lag, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']"
+  ]
+}
