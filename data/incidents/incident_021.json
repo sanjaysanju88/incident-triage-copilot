@@ -1,0 +1,17 @@
+{
+  "id": "INC-021",
+  "title": "Slow orders page loading",
+  "alert_text": "orders-worker p95 latency 1200 ms (baseline 200 ms) since 2026-11-21T03:55Z, error rate 24%. Customers report slow loading of order confirmation pages after checkout.",
+  "service": "orders-worker",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-21T03:55Z ALERT orders-worker p95_latency_ms=1200 baseline_ms=200 error_rate_pct=24",
+    "2026-11-21T03:56Z orders-worker-1: 122 active connections to checkout-service",
+    "2026-11-21T03:57Z orders-worker-2: 89% memory usage on order processing",
+    "2026-11-21T03:58Z orders-worker-3: 429 errors from checkout-service"
+  ],
+  "root_cause": "Excessive checkout service connections during order processing",
+  "resolution": "Increased checkout-service rate limits to 500 requests/minute, added temporary 10-second cooldown for burst traffic, and fixed memory leak in order processing logic",
+  "duration_minutes": 143,
+  "expected_runbook": "rate_limit_429_spike"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "INC-016",
+  "title": "Intermittent restarts and slow profile loads",
+  "alert_text": "user-profile-api p95 latency 800 ms (baseline 200 ms) since 2026-11-24T01:10Z, error rate 19%. Profile pages get slower through the day and some requests fail after the service restarts.",
+  "service": "user-profile-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-24T01:10Z ALERT user-profile-api p95_latency_ms=800 baseline_ms=200 error_rate_pct=19",
+    "2026-11-24T01:11Z user-profile-api-pod-3: heap usage 91% (1.8 GB of 2 GB), full GC running every 4s",
+    "2026-11-24T01:12Z user-profile-api-pod-3: container restarted, last state OOMKilled, uptime before restart 7h12m",
+    "2026-11-24T01:13Z user-profile-api-pod-1: heap usage 78% and rising ~3% per hour since last deploy"
+  ],
+  "root_cause": "A per-request cache in the profile loader never evicted entries, so heap usage grew steadily until pods ran out of memory and restarted.",
+  "resolution": "Restart the affected pods one at a time to release memory and capture a heap dump first. Roll back or patch the cache to enforce a size limit with eviction, and add a heap-usage alert at 80%.",
+  "duration_minutes": 121,
+  "expected_runbook": "memory_leak"
+}

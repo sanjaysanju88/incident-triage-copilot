@@ -1,0 +1,17 @@
+{
+  "id": "INC-018",
+  "title": "Slow payment processing",
+  "alert_text": "payments-service p95 latency 2800 ms (baseline 400 ms) since 2026-11-12T09:11Z, error rate 12%. Users report payment pages taking over 30 seconds to complete",
+  "service": "payments-service",
+  "severity": "P2",
+  "log_lines": [
+    "2026-11-12T09:11Z ALERT payments-service p95_latency_ms=2800 baseline_ms=400 error_rate_pct=12",
+    "2026-11-12T09:12Z payment-service-2a: 1234 connections dropped during batch reconciliation",
+    "2026-11-12T09:13Z payment-service-3b: memory usage at 94% during reconciliation phase",
+    "2026-11-12T09:14Z payment-service-1c: 87% of transactions failed due to timeout"
+  ],
+  "root_cause": "Network congestion during batch reconciliation operations",
+  "resolution": "Increased TCP buffer sizes on payment-service interfaces and verified routing tables to reduce network congestion during reconciliation batches",
+  "duration_minutes": 120,
+  "expected_runbook": "network_packet_loss"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "INC-009",
+  "title": "Page loads taking 15 seconds instead of 2 seconds",
+  "alert_text": "checkout-api p95 latency 1200 ms (baseline 200 ms) since 2026-11-05T06:45Z, error rate 15%. Users report pages loading slowly with 15-second delays instead of the expected 2 seconds.",
+  "service": "checkout-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-05T06:45Z ALERT checkout-api p95_latency_ms=1200 baseline_ms=200 error_rate_pct=15",
+    "2026-11-05T06:46Z checkout-api-123: 42 auth attempts in 10s for user:checkout-456",
+    "2026-11-05T06:47Z checkout-api-123: 98% auth cache hit rate",
+    "2026-11-05T06:48Z checkout-api-1: 15 failed auth attempts with 401 responses"
+  ],
+  "root_cause": "Expired API credentials",
+  "resolution": "Update the API credentials in the credential store. Reset or rotate the affected passwords or tokens. Verify the new credentials are correct and valid. Notify affected users or services of the change.",
+  "duration_minutes": 71,
+  "expected_runbook": "expired_api_credentials"
+}

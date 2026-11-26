@@ -1,0 +1,17 @@
+{
+  "id": "INC-023",
+  "title": "Pages loading slowly for users in the US region",
+  "alert_text": "inventory-api p95 latency 1000 ms (baseline 200 ms) since 2026-11-20T14:11Z, error rate 3%. Users in the US region report pages taking 3-5 seconds to load after a recent update",
+  "service": "inventory-api",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-20T14:11Z ALERT inventory-api p95_latency_ms=1000 baseline_ms=200 error_rate_pct=3",
+    "2026-11-20T14:12Z us-region-1: 128 connections to DB",
+    "2026-11-20T14:13Z us-region-1: memory usage 92% (1.2GB)",
+    "2026-11-20T14:14Z us-region-1: slow query logs filling at 500MB/min"
+  ],
+  "root_cause": "Slow database queries due to unoptimized indexing and high connection counts",
+  "resolution": "Reindex tables to improve query performance and adjust log rotation settings to prevent disk space issues",
+  "duration_minutes": 56,
+  "expected_runbook": "slow_database_queries"
+}

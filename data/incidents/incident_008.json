@@ -1,0 +1,17 @@
+{
+  "id": "INC-008",
+  "title": "Pages loading slowly with failed requests",
+  "alert_text": "user-profile-api p95 latency 1250 ms (baseline 250 ms) since 2026-11-21T01:04Z, error rate 15%. Users report pages taking up to 1250ms to load after a recent deployment, with 15% of requests failing with 'no host available' errors.",
+  "service": "user-profile-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-21T01:04Z ALERT user-profile-api p95_latency_ms=1250 baseline_ms=250 error_rate_pct=15",
+    "2026-11-21T01:05Z user-profile-api: 422 errors from domain-resolver: 178 failed connections in 5s",
+    "2026-11-21T01:06Z user-profile-api: DNS cache hit rate dropped to 12% from 95%",
+    "2026-11-21T01:07Z user-profile-api: 214 connection attempts failed with 'unknown host' in last 10m"
+  ],
+  "root_cause": "DNS resolution failure due to outdated DNS server configuration causing failed hostname lookups",
+  "resolution": "Update DNS server IP addresses to the latest configuration, restart the DNS server, verify DNS response, and open a ticket for configuration review",
+  "duration_minutes": 197,
+  "expected_runbook": "dns_resolution_failure"
+}

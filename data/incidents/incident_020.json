@@ -1,0 +1,17 @@
+{
+  "id": "INC-020",
+  "title": "High latency and request failures for search service",
+  "alert_text": "search-service p95 latency 1200 ms (baseline 120 ms) since 2026-11-04T16:12Z, error rate 19%. Users report slow search results with 19% error rate",
+  "service": "search-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-04T16:12Z ALERT search-service p95_latency_ms=1200 baseline_ms=120 error_rate_pct=19",
+    "2026-11-04T16:13Z search-node-01: connection_count=128, memory_percent=89",
+    "2026-11-04T16:14Z search-node-02: connection_count=142, memory_percent=92",
+    "2026-11-04T16:15Z search-node-03: connection_count=156, memory_percent=95"
+  ],
+  "root_cause": "Image pull timeout due to network congestion during peak traffic",
+  "resolution": "Updated search-service image to v2.4.1 with retry policy to resolve image pull timeouts, scaled to 3 replicas to handle connection spikes",
+  "duration_minutes": 160,
+  "expected_runbook": "pod_crashloopbackoff"
+}

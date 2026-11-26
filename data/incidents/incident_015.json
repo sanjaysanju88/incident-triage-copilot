@@ -1,0 +1,17 @@
+{
+  "id": "INC-015",
+  "title": "Users report slow dashboard refreshes after 2 PM",
+  "alert_text": "inventory-api p95 latency 960 ms (baseline 120 ms) since 2026-11-25T20:33Z, error rate 25%. Users report slow dashboard refreshes after 2 PM",
+  "service": "inventory-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-25T20:33Z ALERT inventory-api p95_latency_ms=960 baseline_ms=120 error_rate_pct=25",
+    "2026-11-25T20:34Z app-nginx-2023-09-25: 120 active connections",
+    "2026-11-25T20:35Z app-nginx-2023-09-25: 82% memory usage",
+    "2026-11-25T20:36Z app-nginx-2023-09-25: 95% CPU usage"
+  ],
+  "root_cause": "High load on nginx causing log pipeline to lag",
+  "resolution": "Increase log pipeline processing capacity by adding 3 workers to handle the increased load, optimize the pipeline configuration to reduce processing time, and adjust scaling based on real-time usage patterns to prevent future delays.",
+  "duration_minutes": 123,
+  "expected_runbook": "log_pipeline_delay"
+}

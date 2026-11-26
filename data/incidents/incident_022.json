@@ -1,0 +1,17 @@
+{
+  "id": "INC-022",
+  "title": "Page load times increased significantly after deployment",
+  "alert_text": "notification-service p95 latency 1400 ms (baseline 200 ms) since 2026-11-14T20:18Z, error rate 25%. Users reported slow page loads and failed requests during peak traffic hours",
+  "service": "notification-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-14T20:18Z ALERT notification-service p95_latency_ms=1400 baseline_ms=200 error_rate_pct=25",
+    "2026-11-14T20:19Z prod-web-02: redis_conn_count 1200, mem_percent 98.7",
+    "2026-11-14T20:20Z prod-web-01: redis_conn_count 1150, mem_percent 97.3",
+    "2026-11-14T20:21Z prod-web-03: redis_conn_count 950, mem_percent 95.1"
+  ],
+  "root_cause": "Redis cache cold start after deployment",
+  "resolution": "Run `redisadmin flushall` to clear the cache, then adjust maxmemory to 15GB, timeout to 30s, and maxmemory-policy to allkeys-lru",
+  "duration_minutes": 182,
+  "expected_runbook": "redis_cache_cold_start"
+}

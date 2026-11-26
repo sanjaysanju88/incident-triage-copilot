@@ -1,0 +1,17 @@
+{
+  "id": "INC-026",
+  "title": "Slow page loads and failed requests after scaling",
+  "alert_text": "payments-service p95 latency 3000 ms (baseline 300 ms) since 2026-11-07T09:40Z, error rate 3%. Users report slow page loads and failed requests after scaling attempts",
+  "service": "payments-service",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-07T09:40Z ALERT payments-service p95_latency_ms=3000 baseline_ms=300 error_rate_pct=3",
+    "2026-11-07T09:41Z service-broker-01: connection_count=12500, open_connections=1420",
+    "2026-11-07T09:42Z payment-service-02: memory_usage=98.5%, heap_memory=1200MB",
+    "2026-11-07T09:43Z payment-service-03: heap_memory_used=1150MB, heap_memory_free=50MB"
+  ],
+  "root_cause": "High connection count and memory usage preventing autoscaling from responding",
+  "resolution": "Adjust monitoring thresholds to 95th percentile latency > 2500ms and memory usage > 95%. Update scaling policy to use target tracking with memory as primary metric. Add scaling rule for memory usage > 95% to scale out by 1 replica. Verify service host health and network connectivity before triggering autoscaling.",
+  "duration_minutes": 31,
+  "expected_runbook": "autoscaling_not_triggering"
+}

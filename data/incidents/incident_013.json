@@ -1,0 +1,17 @@
+{
+  "id": "INC-013",
+  "title": "Users report slow checkout processing",
+  "alert_text": "orders-worker p95 latency 1800 ms (baseline 300 ms) since 2026-11-17T21:22Z, error rate 24%. Checkout pages take over 5 seconds to complete during peak hours",
+  "service": "orders-worker",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-17T21:22Z ALERT orders-worker p95_latency_ms=1800 baseline_ms=300 error_rate_pct=24",
+    "2026-11-17T21:23Z web-02: 128 active connections to order-processor with 92% memory usage",
+    "2026-11-17T21:24Z order-processor: 15.2s latency for 124 requests since last reset",
+    "2026-11-17T21:25Z web-02: 223 active connections to order-processor after 40 requests per second"
+  ],
+  "root_cause": "A recent deploy introduced a resource-intensive checkout processing algorithm that caused excessive memory usage and high connection counts to the order-processor service",
+  "resolution": "Rollback to previous checkout service version and increase order-processor memory limits temporarily to handle traffic spikes during checkout processing",
+  "duration_minutes": 96,
+  "expected_runbook": "high_cpu_usage"
+}

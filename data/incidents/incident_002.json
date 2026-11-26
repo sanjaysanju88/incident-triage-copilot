@@ -1,0 +1,17 @@
+{
+  "id": "INC-002",
+  "title": "Unexpected payment processing delays",
+  "alert_text": "payments-service p95 latency 1600 ms (baseline 200 ms) since 2026-11-09T03:31Z, error rate 5%. Users experience slower payment processing with occasional transaction failures",
+  "service": "payments-service",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-09T03:31Z ALERT payments-service p95_latency_ms=1600 baseline_ms=200 error_rate_pct=5",
+    "2026-11-09T03:32Z payment-service-12345: HTTP 403 from auth-service with 32 connections",
+    "2026-11-09T03:33Z payment-service-12345: cache miss rate 87%, memory usage 72%",
+    "2026-11-09T03:34Z payment-service-1234: DB connection pool exhausted after 1200ms"
+  ],
+  "root_cause": "Incompatible changes to database schema",
+  "resolution": "Roll back database schema changes to a known good version, disable caching mechanisms temporarily, and reconfigure resource allocation",
+  "duration_minutes": 56,
+  "expected_runbook": "config_change_regression"
+}

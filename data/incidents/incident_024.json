@@ -1,0 +1,17 @@
+{
+  "id": "INC-024",
+  "title": "User profiles load slowly and sometimes fail",
+  "alert_text": "user-profile-api p95 latency 2500 ms (baseline 250 ms) since 2026-11-01T18:19Z, error rate 5%. Users report slow profile pages and intermittent failures when loading their profile information",
+  "service": "user-profile-api",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-01T18:19Z ALERT user-profile-api p95_latency_ms=2500 baseline_ms=250 error_rate_pct=5",
+    "2026-11-01T18:20Z profile-service-01: 142 active connections to user-profile-api at 50ms latency",
+    "2026-11-01T18:21Z user-profile-api: 2345 HTTP requests in last 5m with 1225 errors",
+    "2026-11-01T18:22Z user-profile-api: certificate chain validation failed for 1032 requests"
+  ],
+  "root_cause": "SSL certificate expired",
+  "resolution": "Update certificate expiration to 1 year from now, retry renewal with trusted CA, verify certificate chain and renewal settings",
+  "duration_minutes": 48,
+  "expected_runbook": "ssl_certificate_expiry"
+}

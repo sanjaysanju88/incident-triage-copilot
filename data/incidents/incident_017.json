@@ -1,0 +1,17 @@
+{
+  "id": "INC-017",
+  "title": "Checkout page loading slow for 40% of users",
+  "alert_text": "checkout-api p95 latency 1750 ms (baseline 250 ms) since 2026-11-10T13:14Z, error rate 18%. Users report checkout page taking 3+ seconds to load after adding items to cart",
+  "service": "checkout-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-10T13:14Z ALERT checkout-api p95_latency_ms=1750 baseline_ms=250 error_rate_pct=18",
+    "2026-11-10T13:15Z checkout-123: 142 connections to payment-internal:9000",
+    "2026-11-10T13:16Z checkout-123: 87% memory usage on payment processing thread",
+    "2026-11-10T13:17Z checkout-123: 92 errors in last 5 minutes"
+  ],
+  "root_cause": "High connection count and memory usage on payment processing thread causing payment service calls to hang",
+  "resolution": "Increased message queue size to 5000 messages, restarted payment service to clear hung connections, adjusted message queue configuration to match checkout volume",
+  "duration_minutes": 174,
+  "expected_runbook": "message_queue_backlog"
+}

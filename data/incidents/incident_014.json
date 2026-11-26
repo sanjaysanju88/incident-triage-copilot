@@ -1,0 +1,17 @@
+{
+  "id": "INC-014",
+  "title": "Slow notifications with failed deliveries",
+  "alert_text": "notification-service p95 latency 1500 ms (baseline 250 ms) since 2026-11-22T05:41Z, error rate 24%. Users report slow notification delivery with 24% error rate and 1500ms latency spikes",
+  "service": "notification-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-22T05:41Z ALERT notification-service p95_latency_ms=1500 baseline_ms=250 error_rate_pct=24",
+    "2026-11-22T05:42Z notification-worker-01: connection_count=872, memory_percent=99",
+    "2026-11-22T05:43Z notification-worker-02: connection_count=875, memory_percent=98",
+    "2026-11-22T05:44Z notification-worker-03: connection_count=878, memory_percent=97"
+  ],
+  "root_cause": "Notification worker instances are approaching memory limits causing connection failures",
+  "resolution": "Restarted notification-worker-01, notification-worker-02, and notification-worker-03 instances to resolve memory pressure and connection failures",
+  "duration_minutes": 119,
+  "expected_runbook": "load_balancer_unhealthy_targets"
+}

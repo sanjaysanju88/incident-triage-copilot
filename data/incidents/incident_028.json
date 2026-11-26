@@ -1,0 +1,16 @@
+{
+  "id": "INC-028",
+  "title": "Slow search results page loading",
+  "alert_text": "search-service p95 latency 2700 ms (baseline 300 ms) since 2026-11-10T06:04Z, error rate 11%. Users report pages taking over 2 seconds to load after a recent update.",
+  "service": "search-service",
+  "severity": "P2",
+  "log_lines": [
+    "2026-11-10T06:04Z ALERT search-service p95_latency_ms=2700 baseline_ms=300 error_rate_pct=11",
+    "2026-11-10T06:05Z search-service-123: 45 connections active, 27% memory usage",
+    "2026-11-10T06:06Z search-service-456: 89 connections active, 14% memory usage"
+  ],
+  "root_cause": "Database deadlocks due to high connection contention and suboptimal query performance",
+  "resolution": "Adjust isolation level to READ COMMITTED, optimize search queries for row-level locking, and reindex search tables to reduce locking contention.",
+  "duration_minutes": 62,
+  "expected_runbook": "database_deadlocks"
+}

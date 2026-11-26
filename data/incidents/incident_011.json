@@ -1,0 +1,17 @@
+{
+  "id": "INC-011",
+  "title": "Slow user login responses",
+  "alert_text": "auth-service p95 latency 1600 ms (baseline 400 ms) since 2026-11-16T18:00Z, error rate 16%. Users report slow login pages and intermittent login failures",
+  "service": "auth-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-16T18:00Z ALERT auth-service p95_latency_ms=1600 baseline_ms=400 error_rate_pct=16",
+    "2026-11-16T18:01Z user-service-01: 1245 open file descriptors for 12345 connections",
+    "2026-11-16T18:02Z auth-service-02: 2864 open file descriptors for 12345 connections",
+    "2026-11-16T18:03Z auth-service-03: 1528 open file: 12345 connections"
+  ],
+  "root_cause": "Excessive open file descriptors due to high connection rates",
+  "resolution": "Increased the maximum number of file descriptors per process from 1024 to 65536 and implemented a socket reuse strategy to reduce connection overhead.",
+  "duration_minutes": 112,
+  "expected_runbook": "file_descriptor_exhaustion"
+}

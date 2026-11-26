@@ -1,0 +1,16 @@
+{
+  "id": "INC-001",
+  "title": "Pages loading slowly for users in the US region",
+  "alert_text": "checkout-api p95 latency 3000 ms (baseline 300 ms) since 2026-11-02T08:32Z, error rate 16%. Users in the US report pages taking 3-5 seconds to load after a recent deployment",
+  "service": "checkout-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-02T08:32Z ALERT checkout-api p95_latency_ms=3000 baseline_ms=300 error_rate_pct=16",
+    "2026-11-02T08:33Z US-east-1-nginx: 125 connections to backend",
+    "2026-11-02T08:34Z US-east-1-checkout-api: 82% memory usage with 124 active connections"
+  ],
+  "root_cause": "High connection count and memory usage preventing autoscaling from triggering correctly",
+  "resolution": "Adjust monitoring thresholds to 80% memory usage and update scaling policy to use linear scaling strategy with 50ms latency threshold",
+  "duration_minutes": 184,
+  "expected_runbook": "autoscaling_not_triggering"
+}

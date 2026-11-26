@@ -1,0 +1,17 @@
+{
+  "id": "INC-007",
+  "title": "Slow page loads and failed API requests",
+  "alert_text": "inventory-api p95 latency 4000 ms (baseline 400 ms) since 2026-11-16T08:02Z, error rate 5%. Page loads timed out after 4 seconds, with error rate at 5%",
+  "service": "inventory-api",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-16T08:02Z ALERT inventory-api p95_latency_ms=4000 baseline_ms=400 error_rate_pct=5",
+    "2026-11-16T08:03Z prod-web-02: HTTP connections: 524 (max 1000)",
+    "2026-11-16T08:04Z prod-db-03: Database writes: 12.3 MB/sec (1200 MB in 24h)",
+    "2026-11-16T08:05Z prod-log-01: Log rotation: 0 active, 5.2 GB logs"
+  ],
+  "root_cause": "Disk space full due to unrotated logs",
+  "resolution": "Compress and delete 5.2 GB of old logs that exceed retention policy; verify log rotation is running; ensure disk space is restored before deployment",
+  "duration_minutes": 57,
+  "expected_runbook": "disk_space_full"
+}

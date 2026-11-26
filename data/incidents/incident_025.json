@@ -1,0 +1,17 @@
+{
+  "id": "INC-025",
+  "title": "Checkout Service Slow Response",
+  "alert_text": "checkout-api p95 latency 3000 ms (baseline 300 ms) since 2026-11-06T06:10Z, error rate 21%. Users report checkout failures with slow page loads",
+  "service": "checkout-api",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-06T06:10Z ALERT checkout-api p95_latency_ms=3000 baseline_ms=300 error_rate_pct=21",
+    "2026-11-06T06:11Z checkout-api: connection_count=1024 to third-party-processor:2000",
+    "2026-11-06T06:12Z checkout-api: memory_percent=98 on checkout-processor container",
+    "2026-11-06T06:13Z checkout-api: response_time=3000ms for third-party-processor request"
+  ],
+  "root_cause": "Third-party payment processor outage",
+  "resolution": "Check third-party processor status page for outage resolution. Contact payment processor support for assistance. Implement temporary proxy to bypass payment processor. Verify API credentials and update third-party processor API keys.",
+  "duration_minutes": 109,
+  "expected_runbook": "third_party_api_outage"
+}

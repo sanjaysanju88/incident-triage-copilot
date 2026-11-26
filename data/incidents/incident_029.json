@@ -1,0 +1,17 @@
+{
+  "id": "INC-029",
+  "title": "Slow checkout page with failed payments",
+  "alert_text": "orders-worker p95 latency 1080 ms (baseline 120 ms) since 2026-11-18T19:45Z, error rate 7%. Users reported checkout pages taking over 20 seconds to complete, with 7% of payments failing due to timeout errors",
+  "service": "orders-worker",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-18T19:45Z ALERT orders-worker p95_latency_ms=1080 baseline_ms=120 error_rate_pct=7",
+    "2026-11-18T19:46Z checkout-service-01: 124 active connections to db-primary",
+    "2026-11-18T19:47Z payment-service-02: 92% memory usage, 34 ms avg latency",
+    "2026-11-18T19:48Z order-service-03: replication lag 1.8s on primary to secondary"
+  ],
+  "root_cause": "Database replication lag caused by network congestion between primary and secondary databases",
+  "resolution": "1. Checked and resolved network latency between primary and secondary databases\n2. Increased resources on primary database\n3. Scheduled maintenance window for secondary database\n4. Adjusted replication lag threshold to 2 seconds",
+  "duration_minutes": 23,
+  "expected_runbook": "database_replication_lag"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "INC-010",
+  "title": "High latency and 14% error rate after payment processing",
+  "alert_text": "payments-service p95 latency 2400 ms (baseline 300 ms) since 2026-11-09T04:11Z, error rate 14%. Users report slow payment pages with 240:ms latency and 14% failed transactions",
+  "service": "payments-service",
+  "severity": "P2",
+  "log_lines": [
+    "2026-11-09T04:11Z ALERT payments-service p95_latency_ms=2400 baseline_ms=300 error_rate_pct=14",
+    "2026-11-09T04:12Z payment-gateway-01: Connection pool exhausted: 1000 active connections",
+    "2026-11-09T04:13Z payment-processor-02: Memory usage: 95% (critical threshold)"
+  ],
+  "root_cause": "Incompatible dependencies between payment services causing connection pool exhaustion and memory overload",
+  "resolution": "Rollback to previous successful deployment, verify service configurations, and check build artifacts for dependency conflicts",
+  "duration_minutes": 30,
+  "expected_runbook": "failed_deployment"
+}

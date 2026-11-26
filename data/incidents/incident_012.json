@@ -1,0 +1,17 @@
+{
+  "id": "INC-012",
+  "title": "Slow page loads for users in North America",
+  "alert_text": "search-service p95 latency 3000 ms (baseline 300 ms) since 2026-11-25T14:28Z, error rate 20%. Users in North America report slow pages and timeouts",
+  "service": "search-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-25T14:28Z ALERT search-service p95_latency_ms=3000 baseline_ms=300 error_rate_pct=20",
+    "2026-11-25T14:29Z user-agent-lookup-12345: 1024 connections active",
+    "2026-11-25T14:30Z cache-mem-7890: 87% memory used",
+    "2026-11-25T14:31Z search-backend: 2.4s response time"
+  ],
+  "root_cause": "A recent deploy caused the search backend to use excessive memory, leading to cache misses and slower query processing",
+  "resolution": "Roll back to the previous version of the search service to resolve the memory leak in the search backend",
+  "duration_minutes": 190,
+  "expected_runbook": "high_api_latency"
+}

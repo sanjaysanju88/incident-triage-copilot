@@ -1,0 +1,17 @@
+{
+  "id": "INC-030",
+  "title": "Slow pages and failed requests after unexpected traffic surge",
+  "alert_text": "notification-service p95 latency 1600 ms (baseline 400 ms) since 2026-11-20T19:18Z, error rate 14%. Users reported slow pages loading with 14% failure rate on critical endpoints",
+  "service": "notification-service",
+  "severity": "P2",
+  "log_lines": [
+    "2026-11-20T19:18Z ALERT notification-service p95_latency_ms=1600 baseline_ms=400 error_rate_pct=14",
+    "2026-11-20T19:19Z web-4b3a: db-connections: 128 (max: 50)",
+    "2026-11-20T19:20Z web-4b3a: connection-leak-count: 23",
+    "2026-11-20T19:21Z web-4b3: connection-usage: 97%"
+  ],
+  "root_cause": "Database connection pool exhausted due to connection leaks and traffic surge",
+  "resolution": "1. Restarted one web replica to release leaked connections\n2. Killed long-running queries exceeding 10s timeout threshold\n3. Increased pool size to 75 after verifying database capacity\n4. Opened ticket to fix connection leak in critical path",
+  "duration_minutes": 95,
+  "expected_runbook": "db_connection_pool_exhausted"
+}

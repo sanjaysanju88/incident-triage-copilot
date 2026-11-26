@@ -1,0 +1,17 @@
+{
+  "id": "INC-027",
+  "title": "Unexpected authentication failures after login",
+  "alert_text": "auth-service p95 latency 1800 ms (baseline 200 ms) since 2026-11-14T19:34Z, error rate 9%. Users experience slow or failed logins after the last deployment",
+  "service": "auth-service",
+  "severity": "P2",
+  "log_lines": [
+    "2026-11-14T19:34Z ALERT auth-service p95_latency_ms=1800 baseline_ms=200 error_rate_pct=9",
+    "2026-11-14T19:35Z auth-service: connection_count=214, active_sessions=123",
+    "2026-11-14T19:36Z auth-service: memory_percent=87, cache_misses=42",
+    "2026-11-14T19:37Z auth-service: db_query_latency=150ms, db_errors=3"
+  ],
+  "root_cause": "Incompatible database schema change causing cache misses and slow database queries",
+  "resolution": "Roll back database schema change to previous version, disable caching temporarily, and verify dependency versions",
+  "duration_minutes": 46,
+  "expected_runbook": "config_change_regression"
+}

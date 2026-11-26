@@ -1,0 +1,17 @@
+{
+  "id": "INC-005",
+  "title": "Web pages loading slowly for orders",
+  "alert_text": "orders-worker p95 latency 1200 ms (baseline 200 ms) since 2026-11-24T12:30Z, error rate 6%. Customers report pages taking over 2 seconds to load after placing an order",
+  "service": "orders-worker",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-24T12:30Z ALERT orders-worker p95_latency_ms=1200 baseline_ms=200 error_rate_pct=6",
+    "2026-11-24T12:31Z orders-worker-345: 152 active connections, 0 idle, pool size 200",
+    "2026-11-24T12:32Z orders-worker-346: 148 active connections, .01% memory usage, pool size 200",
+    "2026-11-24T12:33Z orders-worker-347: 155 active connections, 0 idle, pool size 200"
+  ],
+  "root_cause": "Database connection pool exhausted due to a sudden spike in orders exceeding the pool size",
+  "resolution": "Restarted orders-worker replica 347 to release leaked connections; increased database connection pool size to 250 after verifying database capacity",
+  "duration_minutes": 19,
+  "expected_runbook": "db_connection_pool_exhausted"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "INC-004",
+  "title": "Slow page load on e-commerce site after checkout",
+  "alert_text": "search-service p95 latency 1600 ms (baseline 200 ms) since 2026-11-05T11:58Z, error rate 20%. Users reporting slow checkout page loads with errors in the checkout process",
+  "service": "search-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-05T11:58Z ALERT search-service p95_latency_ms=1600 baseline_ms=200 error_rate_pct=20",
+    "2026-11-05T11:59Z checkout-api-01: connection_count=1245, active_connections=987",
+    "2026-11-05T12:00Z db-primary: memory_percent=87, replication_lag=12.4s",
+    "2026-11-05T12:01Z db-secondary: replication_queue_length=182"
+  ],
+  "root_cause": "Database replication lag exceeding 5-second threshold causing checkout delays",
+  "resolution": "1. Resolved network latency between primary and secondary databases\n2. Increased resources on primary database\n3. Initiated maintenance window on secondary database\n4. Adjusted replication lag threshold to 3 seconds",
+  "duration_minutes": 214,
+  "expected_runbook": "database_replication_lag"
+}

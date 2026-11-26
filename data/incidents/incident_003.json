@@ -1,0 +1,17 @@
+{
+  "id": "INC-003",
+  "title": "High latency and failed authentication requests",
+  "alert_text": "auth-service p95 latency 480 ms (baseline 120 ms) since 2026-11-12T05:47Z, error rate 5%. Users experience slow login pages and authentication failures",
+  "service": "auth-service",
+  "severity": "P3",
+  "log_lines": [
+    "2026-11-12T05:47Z ALERT auth-service p95_latency_ms=480 baseline_ms=120 error_rate_pct=5",
+    "2026-11-12T05:48Z auth-service-01: 24 pending connections to auth-db",
+    "2026-11-12T05:49Z auth-service-02: 83% memory usage on auth-db",
+    "2026-11-12T05:50Z auth-service-03: 12 queries pending on auth-db for user validation"
+  ],
+  "root_cause": "Database deadlocks due to high contention on user validation queries",
+  "resolution": "Adjust auth-db isolation level to READ COMMITTED, optimize user validation queries, and reindex user table to reduce locking",
+  "duration_minutes": 31,
+  "expected_runbook": "database_deadlocks"
+}

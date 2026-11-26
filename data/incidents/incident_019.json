@@ -1,0 +1,17 @@
+{
+  "id": "INC-019",
+  "title": "Pages loading slowly for users in the US region",
+  "alert_text": "auth-service p95 latency 800 ms (baseline 200 ms) since 2026-11-15T10:15Z, error rate 24%. Users in the US region report slow page loads with p95 latency at 800ms (up from 200ms) and 24% error rate",
+  "service": "auth-service",
+  "severity": "P1",
+  "log_lines": [
+    "2026-11-15T10:15Z ALERT auth-service p95_latency_ms=800 baseline_ms=200 error_rate_pct=24",
+    "2026-11-15T10:16Z us-nginx: 123 active connections, 87% memory usage",
+    "2026-11-15T10:17Z auth-service: 45 concurrent users, 72% memory usage",
+    "2026-11-15T10:18Z us-nginx: 2048 open files, 92% memory usage"
+  ],
+  "root_cause": "Memory allocation for auth-service container was insufficient for the US region's traffic volume",
+  "resolution": "Increase memory allocation for auth-service container from 512MiB to 1024MiB, restart container to apply changes",
+  "duration_minutes": 110,
+  "expected_runbook": "oom_killed_container"
+}
