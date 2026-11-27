@@ -115,7 +115,7 @@ Rules:
                 print(".", end="", flush=True)
             print()
             text = clean("".join(chunks))
-            if all(h in text for h in REQUIRED_HEADINGS):
+            if all(h in text for h in REQUIRED_HEADINGS) and text.count("\n## ") == 5:
                 path.write_text(text + "\n", encoding="utf-8")
                 print(f"wrote  {slug}")
                 break
