@@ -41,7 +41,7 @@ def vector_search(query: str, k: int = 20):
 
 @lru_cache(maxsize=512)
 def bm25_search(query: str, k: int = 20):
-    scores = _bm25().get_scores(tokenize(query))
+    scores = _bm25().get_scores(list(dict.fromkeys(tokenize(query))))
     top = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
     return [_chunks()[i] for i in top]
 

@@ -5,6 +5,7 @@ The model only makes one judgment call, in `analyze`.
 """
 import asyncio
 import json
+import random
 import re
 
 from langgraph.graph import END, START, StateGraph
@@ -147,13 +148,15 @@ def build_graph(tools: list, llm, rewrite=None, use_past=True):
         runbooks = {n: _texts(await call("get_runbook", runbook_name=n))[0] for n in names}
 
         past = _items(await call("search_past_incidents", query=symptom,
-                                 current_incident_id=iid, limit=3))
+                                 current_incident_id=iid, limit=3)) if use_past else []
         return {"candidates": names, "runbooks": runbooks, "past_incidents": past,
                 "trace": _step(state, f"retrieve ({len(queries)} queries): read runbooks {names}")}
 
     async def analyze(state: IncidentState) -> dict:
         names = state["candidates"]
-        runbook_block = "\n\n".join(f"=== RUNBOOK: {n} ===\n{t}" for n, t in state["runbooks"].items())
+        order = list(names)
+        random.Random(state["incident_id"]).shuffle(order)   # no position bias from retrieval rank
+        runbook_block = "\n\n".join(f"=== RUNBOOK: {n} ===\n{state['runbooks'][n]}" for n in order)
         past_block = "\n".join(f"- {p['incident_id']}: root cause: {p['root_cause']}"
                                for p in state["past_incidents"]) or "none"
         prompt = f"""You are an on-call incident investigator. Decide which runbook applies.

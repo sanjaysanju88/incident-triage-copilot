@@ -1,0 +1,23 @@
+{
+  "id": "INC-020",
+  "expected": "pod_crashloopbackoff",
+  "chosen": "high_api_latency",
+  "candidates": [
+    "slow_database_queries",
+    "db_connection_pool_exhausted",
+    "high_cpu_usage",
+    "high_api_latency",
+    "database_deadlocks"
+  ],
+  "in_candidates": false,
+  "correct": false,
+  "confidence": "medium",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "4/4",
+  "attempts": 1,
+  "seconds": 34.3,
+  "llm_calls": 1,
+  "input_tokens": 1883,
+  "output_tokens": 224
+}

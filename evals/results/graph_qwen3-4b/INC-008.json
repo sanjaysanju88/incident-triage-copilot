@@ -1,0 +1,23 @@
+{
+  "id": "INC-008",
+  "expected": "dns_resolution_failure",
+  "chosen": "dns_resolution_failure",
+  "candidates": [
+    "dns_resolution_failure",
+    "third_party_api_outage",
+    "file_descriptor_exhaustion",
+    "high_api_latency",
+    "db_connection_pool_exhausted"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "4/4",
+  "attempts": 1,
+  "seconds": 835.8,
+  "llm_calls": 1,
+  "input_tokens": 2145,
+  "output_tokens": 5208
+}

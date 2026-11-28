@@ -15,7 +15,7 @@
         },
         "hybrid": {
           "hit@1": 0.03333333333333333,
-          "hit@3": 0.2,
+          "hit@3": 0.16666666666666666,
           "hit@5": 0.23333333333333334
         }
       },
@@ -24,7 +24,7 @@
         "INC-003 expected database_deadlocks, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
         "INC-004 expected database_replication_lag, got ['high_api_latency', 'high_cpu_usage', 'db_connection_pool_exhausted']",
         "INC-006 expected disk_io_saturation, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
-        "INC-007 expected disk_space_full, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
+        "INC-007 expected disk_space_full, got ['high_api_latency', 'third_party_api_outage', 'config_change_regression']",
         "INC-008 expected dns_resolution_failure, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
         "INC-009 expected expired_api_credentials, got ['high_api_latency', 'config_change_regression', 'db_connection_pool_exhausted']",
         "INC-010 expected failed_deployment, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
@@ -39,11 +39,12 @@
         "INC-020 expected pod_crashloopbackoff, got ['high_api_latency', 'high_cpu_usage', 'slow_database_queries']",
         "INC-021 expected rate_limit_429_spike, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
         "INC-022 expected redis_cache_cold_start, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
-        "INC-023 expected slow_database_queries, got ['high_api_latency', 'config_change_regression', 'third_party_api_outage']",
+        "INC-023 expected slow_database_queries, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
         "INC-024 expected ssl_certificate_expiry, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
         "INC-026 expected autoscaling_not_triggering, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
         "INC-028 expected database_deadlocks, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
-        "INC-029 expected database_replication_lag, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']"
+        "INC-029 expected database_replication_lag, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']",
+        "INC-030 expected db_connection_pool_exhausted, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']"
       ]
     },
     "symptom": {
@@ -76,7 +77,7 @@
         "INC-010 expected failed_deployment, got ['high_api_latency', 'slow_database_queries', 'high_cpu_usage']",
         "INC-011 expected file_descriptor_exhaustion, got ['high_api_latency', 'high_cpu_usage', 'slow_database_queries']",
         "INC-014 expected load_balancer_unhealthy_targets, got ['high_api_latency', 'rate_limit_429_spike', 'high_cpu_usage']",
-        "INC-016 expected memory_leak, got ['database_deadlocks', 'high_api_latency', 'message_queue_backlog']",
+        "INC-016 expected memory_leak, got ['message_queue_backlog', 'high_api_latency', 'database_deadlocks']",
         "INC-017 expected message_queue_backlog, got ['high_cpu_usage', 'log_pipeline_delay', 'database_replication_lag']",
         "INC-018 expected network_packet_loss, got ['high_cpu_usage', 'high_api_latency', 'database_deadlocks']",
         "INC-019 expected oom_killed_container, got ['high_api_latency', 'high_cpu_usage', 'slow_database_queries']",
@@ -100,8 +101,8 @@
           "hit@5": 0.4666666666666667
         },
         "bm25": {
-          "hit@1": 0.3333333333333333,
-          "hit@3": 0.4666666666666667,
+          "hit@1": 0.3,
+          "hit@3": 0.5333333333333333,
           "hit@5": 0.5666666666666667
         },
         "hybrid": {
@@ -111,22 +112,22 @@
         }
       },
       "hybrid_misses": [
-        "INC-001 expected autoscaling_not_triggering, got ['high_api_latency', 'db_connection_pool_exhausted', 'memory_leak']",
-        "INC-002 expected config_change_regression, got ['db_connection_pool_exhausted', 'high_api_latency', 'memory_leak']",
-        "INC-003 expected database_deadlocks, got ['slow_database_queries', 'expired_api_credentials', 'file_descriptor_exhaustion']",
+        "INC-001 expected autoscaling_not_triggering, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']",
+        "INC-002 expected config_change_regression, got ['db_connection_pool_exhausted', 'high_api_latency', 'high_cpu_usage']",
+        "INC-003 expected database_deadlocks, got ['slow_database_queries', 'expired_api_credentials', 'high_api_latency']",
         "INC-006 expected disk_io_saturation, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_api_latency']",
         "INC-007 expected disk_space_full, got ['database_replication_lag', 'slow_database_queries', 'db_connection_pool_exhausted']",
         "INC-010 expected failed_deployment, got ['db_connection_pool_exhausted', 'high_api_latency', 'high_cpu_usage']",
-        "INC-014 expected load_balancer_unhealthy_targets, got ['db_connection_pool_exhausted', 'high_api_latency', 'high_cpu_usage']",
-        "INC-015 expected log_pipeline_delay, got ['high_cpu_usage', 'db_connection_pool_exhausted', 'memory_leak']",
-        "INC-016 expected memory_leak, got ['high_api_latency', 'oom_killed_container', 'pod_crashloopbackoff']",
+        "INC-014 expected load_balancer_unhealthy_targets, got ['high_api_latency', 'high_cpu_usage', 'rate_limit_429_spike']",
+        "INC-015 expected log_pipeline_delay, got ['high_cpu_usage', 'high_api_latency', 'db_connection_pool_exhausted']",
+        "INC-016 expected memory_leak, got ['high_api_latency', 'oom_killed_container', 'disk_space_full']",
         "INC-017 expected message_queue_backlog, got ['high_cpu_usage', 'oom_killed_container', 'log_pipeline_delay']",
         "INC-018 expected network_packet_loss, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']",
         "INC-019 expected oom_killed_container, got ['high_cpu_usage', 'high_api_latency', 'slow_database_queries']",
-        "INC-020 expected pod_crashloopbackoff, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_cpu_usage']",
-        "INC-021 expected rate_limit_429_spike, got ['slow_database_queries', 'high_api_latency', 'message_queue_backlog']",
-        "INC-024 expected ssl_certificate_expiry, got ['high_api_latency', 'expired_api_credentials', 'rate_limit_429_spike']",
-        "INC-026 expected autoscaling_not_triggering, got ['memory_leak', 'db_connection_pool_exhausted', 'high_api_latency']",
+        "INC-020 expected pod_crashloopbackoff, got ['slow_database_queries', 'high_cpu_usage', 'high_api_latency']",
+        "INC-021 expected rate_limit_429_spike, got ['high_api_latency', 'slow_database_queries', 'message_queue_backlog']",
+        "INC-024 expected ssl_certificate_expiry, got ['high_api_latency', 'config_change_regression', 'expired_api_credentials']",
+        "INC-026 expected autoscaling_not_triggering, got ['db_connection_pool_exhausted', 'memory_leak', 'high_cpu_usage']",
         "INC-027 expected config_change_regression, got ['slow_database_queries', 'high_api_latency', 'db_connection_pool_exhausted']",
         "INC-028 expected database_deadlocks, got ['memory_leak', 'db_connection_pool_exhausted', 'high_cpu_usage']"
       ]
@@ -139,30 +140,29 @@
           "hit@5": 0.6
         },
         "bm25": {
-          "hit@1": 0.3333333333333333,
-          "hit@3": 0.5,
+          "hit@1": 0.23333333333333334,
+          "hit@3": 0.4666666666666667,
           "hit@5": 0.5666666666666667
         },
         "hybrid": {
-          "hit@1": 0.3,
-          "hit@3": 0.5333333333333333,
+          "hit@1": 0.26666666666666666,
+          "hit@3": 0.5666666666666667,
           "hit@5": 0.6
         }
       },
       "hybrid_misses": [
-        "INC-001 expected autoscaling_not_triggering, got ['high_api_latency', 'third_party_api_outage', 'memory_leak']",
-        "INC-002 expected config_change_regression, got ['db_connection_pool_exhausted', 'database_deadlocks', 'high_api_latency']",
-        "INC-007 expected disk_space_full, got ['log_pipeline_delay', 'db_connection_pool_exhausted', 'database_replication_lag']",
-        "INC-010 expected failed_deployment, got ['db_connection_pool_exhausted', 'high_api_latency', 'memory_leak']",
-        "INC-013 expected high_cpu_usage, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_api_latency']",
-        "INC-014 expected load_balancer_unhealthy_targets, got ['db_connection_pool_exhausted', 'slow_database_queries', 'memory_leak']",
-        "INC-015 expected log_pipeline_delay, got ['db_connection_pool_exhausted', 'high_cpu_usage', 'high_api_latency']",
-        "INC-017 expected message_queue_backlog, got ['memory_leak', 'db_connection_pool_exhausted', 'high_api_latency']",
+        "INC-001 expected autoscaling_not_triggering, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']",
+        "INC-007 expected disk_space_full, got ['db_connection_pool_exhausted', 'database_replication_lag', 'high_api_latency']",
+        "INC-010 expected failed_deployment, got ['db_connection_pool_exhausted', 'high_api_latency', 'slow_database_queries']",
+        "INC-013 expected high_cpu_usage, got ['slow_database_queries', 'db_connection_pool_exhausted', 'high_api_latency']",
+        "INC-014 expected load_balancer_unhealthy_targets, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_cpu_usage']",
+        "INC-015 expected log_pipeline_delay, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_api_latency']",
         "INC-018 expected network_packet_loss, got ['db_connection_pool_exhausted', 'high_api_latency', 'database_deadlocks']",
-        "INC-019 expected oom_killed_container, got ['db_connection_pool_exhausted', 'slow_database_queries', 'file_descriptor_exhaustion']",
-        "INC-020 expected pod_crashloopbackoff, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_api_latency']",
-        "INC-026 expected autoscaling_not_triggering, got ['db_connection_pool_exhausted', 'memory_leak', 'high_api_latency']",
-        "INC-027 expected config_change_regression, got ['slow_database_queries', 'db_connection_pool_exhausted', 'database_deadlocks']",
+        "INC-019 expected oom_killed_container, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']",
+        "INC-020 expected pod_crashloopbackoff, got ['db_connection_pool_exhausted', 'high_api_latency', 'high_cpu_usage']",
+        "INC-021 expected rate_limit_429_spike, got ['db_connection_pool_exhausted', 'high_api_latency', 'message_queue_backlog']",
+        "INC-026 expected autoscaling_not_triggering, got ['db_connection_pool_exhausted', 'high_api_latency', 'high_cpu_usage']",
+        "INC-027 expected config_change_regression, got ['db_connection_pool_exhausted', 'high_api_latency', 'database_deadlocks']",
         "INC-028 expected database_deadlocks, got ['db_connection_pool_exhausted', 'high_api_latency', 'message_queue_backlog']"
       ]
     }

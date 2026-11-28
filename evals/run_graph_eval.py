@@ -70,6 +70,10 @@ def summarize(rows: list[dict], title: str) -> None:
     print(f"accuracy (top-1)       {pct(sum(r['correct'] for r in rows), n)}")
     shown = [r for r in rows if r["in_candidates"]]
     print(f"accuracy when shown    {pct(sum(r['correct'] for r in shown), len(shown))}   (reasoning quality alone)")
+    first = sum(r["candidates"][0] == r["expected"] for r in rows)
+    top3 = sum(r["expected"] in r["candidates"][:3] for r in rows)
+    print(f"baseline: first retrieved runbook  {pct(first, n)}   (no model at all)")
+    print(f"baseline: right one in top 3       {pct(top3, n)}")
     print("\nconfidence   count   correct")
     for level in ("high", "medium", "low"):
         group = [r for r in rows if r["confidence"] == level]
@@ -79,6 +83,12 @@ def summarize(rows: list[dict], title: str) -> None:
     print(f"avg tokens             {sum(r['input_tokens'] for r in rows) // n} in / "
           f"{sum(r['output_tokens'] for r in rows) // n} out per incident (analysis calls only)")
 
+    audit_file = ROOT / "evals" / "audit.json"
+    if audit_file.exists():
+        audit = json.loads(audit_file.read_text(encoding="utf-8"))
+        clean = [r for r in rows if audit.get(r["id"], "ok") == "ok"]
+        print(f"\naudited-clean subset   {len(clean)} incidents, accuracy "
+              f"{pct(sum(r['correct'] for r in clean), len(clean))}")
     print("\nWrong answers:")
     for r in rows:
         if not r["correct"]:
@@ -94,6 +104,7 @@ async def main(args: list[str]) -> None:
 
     use_past = "nopast" not in args
     limit = next((int(a) for a in args if a.isdigit()), None)
+    fresh = "fresh" in args
     model = os.getenv("OLLAMA_MODEL", "qwen3:4b")
     run_name = model.replace(":", "-") + ("" if use_past else "_nopast")
     run_dir = ROOT / "evals" / "results" / f"graph_{run_name}"
@@ -108,7 +119,7 @@ async def main(args: list[str]) -> None:
     for path in INCIDENT_FILES[:limit]:
         inc = json.loads(path.read_text(encoding="utf-8"))
         out = run_dir / f"{inc['id']}.json"
-        if out.exists():
+        if out.exists() and not fresh:
             row = json.loads(out.read_text(encoding="utf-8"))
             print(f"skip  {inc['id']} (already done)")
         else:

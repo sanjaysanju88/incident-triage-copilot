@@ -1,0 +1,25 @@
+{
+  "id": "INC-008",
+  "expected": "dns_resolution_failure",
+  "chosen": "dns_resolution_failure",
+  "candidates": [
+    "dns_resolution_failure",
+    "high_api_latency",
+    "db_connection_pool_exhausted",
+    "third_party_api_outage",
+    "config_change_regression"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "confidence": "low",
+  "valid": false,
+  "problems": [
+    "COMPARISON must name at least two candidate runbooks"
+  ],
+  "grounded_evidence": "3/3",
+  "attempts": 2,
+  "seconds": 213.4,
+  "llm_calls": 4,
+  "input_tokens": 8306,
+  "output_tokens": 1039
+}

@@ -1,0 +1,23 @@
+{
+  "id": "INC-016",
+  "expected": "memory_leak",
+  "chosen": "high_api_latency",
+  "candidates": [
+    "high_api_latency",
+    "memory_leak",
+    "oom_killed_container",
+    "disk_space_full",
+    "config_change_regression"
+  ],
+  "in_candidates": true,
+  "correct": false,
+  "confidence": "medium",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "2/2",
+  "attempts": 1,
+  "seconds": 37.2,
+  "llm_calls": 1,
+  "input_tokens": 1931,
+  "output_tokens": 242
+}

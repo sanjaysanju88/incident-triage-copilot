@@ -1,0 +1,147 @@
+﻿
+INC-001  LABEL: autoscaling_not_triggering
+   US-east-1-nginx: 125 connections to backend
+   US-east-1-checkout-api: 82% memory usage with 124 active connections
+
+INC-002  LABEL: config_change_regression
+   payment-service-12345: HTTP 403 from auth-service with 32 connections
+   payment-service-12345: cache miss rate 87%, memory usage 72%
+   payment-service-1234: DB connection pool exhausted after 1200ms
+
+INC-003  LABEL: database_deadlocks
+   auth-service-01: 24 pending connections to auth-db
+   auth-service-02: 83% memory usage on auth-db
+   auth-service-03: 12 queries pending on auth-db for user validation
+
+INC-004  LABEL: database_replication_lag
+   checkout-api-01: connection_count=1245, active_connections=987
+   db-primary: memory_percent=87, replication_lag=12.4s
+   db-secondary: replication_queue_length=182
+
+INC-005  LABEL: db_connection_pool_exhausted
+   orders-worker-345: 152 active connections, 0 idle, pool size 200
+   orders-worker-346: 148 active connections, .01% memory usage, pool size 200
+   orders-worker-347: 155 active connections, 0 idle, pool size 200
+
+INC-006  LABEL: disk_io_saturation
+   web-01: 1200 connections pending, memory usage 87%
+   db-02: 4500 rows written in last 5 minutes
+   app-03: log file size 2.1GB, no rotation scheduled
+
+INC-007  LABEL: disk_space_full
+   prod-web-02: HTTP connections: 524 (max 1000)
+   prod-db-03: Database writes: 12.3 MB/sec (1200 MB in 24h)
+   prod-log-01: Log rotation: 0 active, 5.2 GB logs
+
+INC-008  LABEL: dns_resolution_failure
+   user-profile-api: 422 errors from domain-resolver: 178 failed connections in 5s
+   user-profile-api: DNS cache hit rate dropped to 12% from 95%
+   user-profile-api: 214 connection attempts failed with 'unknown host' in last 10m
+
+INC-009  LABEL: expired_api_credentials
+   checkout-api-123: 42 auth attempts in 10s for user:checkout-456
+   checkout-api-123: 98% auth cache hit rate
+   checkout-api-1: 15 failed auth attempts with 401 responses
+
+INC-010  LABEL: failed_deployment
+   payment-gateway-01: Connection pool exhausted: 1000 active connections
+   payment-processor-02: Memory usage: 95% (critical threshold)
+
+INC-011  LABEL: file_descriptor_exhaustion
+   user-service-01: 1245 open file descriptors for 12345 connections
+   auth-service-02: 2864 open file descriptors for 12345 connections
+   auth-service-03: 1528 open file: 12345 connections
+
+INC-012  LABEL: high_api_latency
+   user-agent-lookup-12345: 1024 connections active
+   cache-mem-7890: 87% memory used
+   search-backend: 2.4s response time
+
+INC-013  LABEL: high_cpu_usage
+   web-02: 128 active connections to order-processor with 92% memory usage
+   order-processor: 15.2s latency for 124 requests since last reset
+   web-02: 223 active connections to order-processor after 40 requests per second
+
+INC-014  LABEL: load_balancer_unhealthy_targets
+   notification-worker-01: connection_count=872, memory_percent=99
+   notification-worker-02: connection_count=875, memory_percent=98
+   notification-worker-03: connection_count=878, memory_percent=97
+
+INC-015  LABEL: log_pipeline_delay
+   app-nginx-2023-09-25: 120 active connections
+   app-nginx-2023-09-25: 82% memory usage
+   app-nginx-2023-09-25: 95% CPU usage
+
+INC-016  LABEL: memory_leak
+   user-profile-api-pod-3: heap usage 91% (1.8 GB of 2 GB), full GC running every 4s
+   user-profile-api-pod-3: container restarted, last state OOMKilled, uptime before restart 7h12m
+   user-profile-api-pod-1: heap usage 78% and rising ~3% per hour since last deploy
+
+INC-017  LABEL: message_queue_backlog
+   checkout-123: 142 connections to payment-internal:9000
+   checkout-123: 87% memory usage on payment processing thread
+   checkout-123: 92 errors in last 5 minutes
+
+INC-018  LABEL: network_packet_loss
+   payment-service-2a: 1234 connections dropped during batch reconciliation
+   payment-service-3b: memory usage at 94% during reconciliation phase
+   payment-service-1c: 87% of transactions failed due to timeout
+
+INC-019  LABEL: oom_killed_container
+   us-nginx: 123 active connections, 87% memory usage
+   auth-service: 45 concurrent users, 72% memory usage
+   us-nginx: 2048 open files, 92% memory usage
+
+INC-020  LABEL: pod_crashloopbackoff
+   search-node-01: connection_count=128, memory_percent=89
+   search-node-02: connection_count=142, memory_percent=92
+   search-node-03: connection_count=156, memory_percent=95
+
+INC-021  LABEL: rate_limit_429_spike
+   orders-worker-1: 122 active connections to checkout-service
+   orders-worker-2: 89% memory usage on order processing
+   orders-worker-3: 429 errors from checkout-service
+
+INC-022  LABEL: redis_cache_cold_start
+   prod-web-02: redis_conn_count 1200, mem_percent 98.7
+   prod-web-01: redis_conn_count 1150, mem_percent 97.3
+   prod-web-03: redis_conn_count 950, mem_percent 95.1
+
+INC-023  LABEL: slow_database_queries
+   us-region-1: 128 connections to DB
+   us-region-1: memory usage 92% (1.2GB)
+   us-region-1: slow query logs filling at 500MB/min
+
+INC-024  LABEL: ssl_certificate_expiry
+   profile-service-01: 142 active connections to user-profile-api at 50ms latency
+   user-profile-api: 2345 HTTP requests in last 5m with 1225 errors
+   user-profile-api: certificate chain validation failed for 1032 requests
+
+INC-025  LABEL: third_party_api_outage
+   checkout-api: connection_count=1024 to third-party-processor:2000
+   checkout-api: memory_percent=98 on checkout-processor container
+   checkout-api: response_time=3000ms for third-party-processor request
+
+INC-026  LABEL: autoscaling_not_triggering
+   service-broker-01: connection_count=12500, open_connections=1420
+   payment-service-02: memory_usage=98.5%, heap_memory=1200MB
+   payment-service-03: heap_memory_used=1150MB, heap_memory_free=50MB
+
+INC-027  LABEL: config_change_regression
+   auth-service: connection_count=214, active_sessions=123
+   auth-service: memory_percent=87, cache_misses=42
+   auth-service: db_query_latency=150ms, db_errors=3
+
+INC-028  LABEL: database_deadlocks
+   search-service-123: 45 connections active, 27% memory usage
+   search-service-456: 89 connections active, 14% memory usage
+
+INC-029  LABEL: database_replication_lag
+   checkout-service-01: 124 active connections to db-primary
+   payment-service-02: 92% memory usage, 34 ms avg latency
+   order-service-03: replication lag 1.8s on primary to secondary
+
+INC-030  LABEL: db_connection_pool_exhausted
+   web-4b3a: db-connections: 128 (max: 50)
+   web-4b3a: connection-leak-count: 23
+   web-4b3: connection-usage: 97%

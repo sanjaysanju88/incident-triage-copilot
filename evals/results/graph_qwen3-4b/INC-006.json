@@ -1,0 +1,23 @@
+{
+  "id": "INC-006",
+  "expected": "disk_io_saturation",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "db_connection_pool_exhausted",
+    "slow_database_queries",
+    "log_pipeline_delay",
+    "high_api_latency",
+    "disk_io_saturation"
+  ],
+  "in_candidates": true,
+  "correct": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "4/4",
+  "attempts": 1,
+  "seconds": 933.5,
+  "llm_calls": 1,
+  "input_tokens": 1974,
+  "output_tokens": 5967
+}
