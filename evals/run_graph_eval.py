@@ -1,0 +1,129 @@
+"""End-to-end eval: run the LangGraph workflow on every incident and score it.
+
+Run from the project root (venv active, Ollama running):
+    python -m evals.run_graph_eval              # all 30 incidents, past incidents visible
+    python -m evals.run_graph_eval nopast       # hide past incidents (no sibling leak)
+    python -m evals.run_graph_eval 5            # only the first 5 incidents (quick check)
+
+Resumable: each finished incident is saved, so a stopped run continues where it left off.
+Results are stored per model, so you can compare qwen3:4b with qwen3:8b.
+"""
+import asyncio
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+
+INCIDENT_FILES = sorted((ROOT / "data" / "incidents").glob("incident_*.json"))
+
+
+class CountingLLM:
+    """Wraps the model and counts calls and tokens (used for cost and latency tracking)."""
+    def __init__(self, llm):
+        self.llm, self.calls, self.input_tokens, self.output_tokens = llm, 0, 0, 0
+
+    async def ainvoke(self, prompt):
+        reply = await self.llm.ainvoke(prompt)
+        usage = getattr(reply, "usage_metadata", None) or {}
+        self.calls += 1
+        self.input_tokens += usage.get("input_tokens", 0)
+        self.output_tokens += usage.get("output_tokens", 0)
+        return reply
+
+
+async def run_one(tools, llm, rewrite, use_past, inc: dict) -> dict:
+    from src.agents.graph import build_graph
+    counting = CountingLLM(llm)
+    graph = build_graph(tools, counting, rewrite=rewrite, use_past=use_past)
+    started = time.perf_counter()
+    final = await graph.ainvoke({"incident_id": inc["id"], "attempts": 0},
+                                config={"recursion_limit": 25})
+    seconds = time.perf_counter() - started
+    a = final["analysis"]
+    return {
+        "id": inc["id"], "expected": inc["expected_runbook"], "chosen": a["chosen_runbook"],
+        "candidates": final["candidates"],
+        "in_candidates": inc["expected_runbook"] in final["candidates"],
+        "correct": a["chosen_runbook"] == inc["expected_runbook"],
+        "confidence": a["confidence"], "valid": a["valid"], "problems": a["problems"],
+        "grounded_evidence": a["grounded_evidence"], "attempts": final["attempts"],
+        "seconds": round(seconds, 1), "llm_calls": counting.calls,
+        "input_tokens": counting.input_tokens, "output_tokens": counting.output_tokens,
+    }
+
+
+def pct(part: int, whole: int) -> str:
+    return f"{part / whole:.0%}" if whole else "n/a"
+
+
+def summarize(rows: list[dict], title: str) -> None:
+    n = len(rows)
+    print(f"\n=== {title}: {n} incidents ===")
+    print(f"valid answers          {pct(sum(r['valid'] for r in rows), n)}")
+    print(f"candidate recall       {pct(sum(r['in_candidates'] for r in rows), n)}   (right runbook was shown to the model)")
+    print(f"accuracy (top-1)       {pct(sum(r['correct'] for r in rows), n)}")
+    shown = [r for r in rows if r["in_candidates"]]
+    print(f"accuracy when shown    {pct(sum(r['correct'] for r in shown), len(shown))}   (reasoning quality alone)")
+    print("\nconfidence   count   correct")
+    for level in ("high", "medium", "low"):
+        group = [r for r in rows if r["confidence"] == level]
+        print(f"{level:<12} {len(group):<7} {pct(sum(r['correct'] for r in group), len(group))}")
+    print(f"\nretries                {sum(r['attempts'] > 1 for r in rows)} incidents used a second attempt")
+    print(f"avg time               {sum(r['seconds'] for r in rows) / n:.0f} s per incident")
+    print(f"avg tokens             {sum(r['input_tokens'] for r in rows) // n} in / "
+          f"{sum(r['output_tokens'] for r in rows) // n} out per incident (analysis calls only)")
+
+    print("\nWrong answers:")
+    for r in rows:
+        if not r["correct"]:
+            where = "reasoning" if r["in_candidates"] else "retrieval"
+            print(f"  {r['id']} expected {r['expected']}, chose {r['chosen']} "
+                  f"({r['confidence']}, {where} failure)")
+
+
+async def main(args: list[str]) -> None:
+    from langchain_ollama import ChatOllama
+    from src.agents.mcp_tools import load_tools
+    from src.rag.query_rewrite import rewrite_query
+
+    use_past = "nopast" not in args
+    limit = next((int(a) for a in args if a.isdigit()), None)
+    model = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+    run_name = model.replace(":", "-") + ("" if use_past else "_nopast")
+    run_dir = ROOT / "evals" / "results" / f"graph_{run_name}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    kwargs = {"reasoning": False} if "qwen3" in model else {}
+    llm = ChatOllama(model=model, temperature=0, num_ctx=8192, **kwargs)
+    tools = await load_tools()
+    print(f"Model: {model} | past incidents visible: {use_past} | results: {run_dir.relative_to(ROOT)}")
+
+    rows = []
+    for path in INCIDENT_FILES[:limit]:
+        inc = json.loads(path.read_text(encoding="utf-8"))
+        out = run_dir / f"{inc['id']}.json"
+        if out.exists():
+            row = json.loads(out.read_text(encoding="utf-8"))
+            print(f"skip  {inc['id']} (already done)")
+        else:
+            row = await run_one(tools, llm, rewrite_query, use_past, inc)
+            out.write_text(json.dumps(row, indent=2), encoding="utf-8")
+            mark = "ok  " if row["correct"] else "MISS"
+            print(f"{mark}  {inc['id']} expected {row['expected']}, chose {row['chosen']} "
+                  f"({row['confidence']}, {row['seconds']}s)", flush=True)
+        rows.append(row)
+
+    summarize(rows, run_name)
+    summary_file = ROOT / "evals" / "results" / f"graph_{run_name}_summary.json"
+    summary_file.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+    print(f"\nSaved {summary_file.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1:]))

@@ -1,0 +1,219 @@
+"""LangGraph workflow: gather evidence -> retrieve runbooks -> analyze -> (retry if unsure).
+
+The graph fixes the PROCESS (what is fetched and read, in what order).
+The model only makes one judgment call, in `analyze`.
+"""
+import asyncio
+import json
+import re
+
+from langgraph.graph import END, START, StateGraph
+
+from pydantic import ValidationError
+
+from src.agents.investigator import strip_thinking
+from src.agents.state import Analysis, IncidentState
+
+MAX_ATTEMPTS = 2
+LABELS = ["COMPARISON", "RUNBOOK", "ROOT CAUSE", "EVIDENCE", "FIX", "CONFIDENCE"]
+N_CANDIDATES = 5  # retrieval recall caps accuracy, so show the model 5 runbooks
+
+
+# ---------------------------------------------------------------- MCP helpers
+def _texts(result) -> list[str]:
+    """MCP tool results arrive as a list of text blocks (or a plain string)."""
+    if isinstance(result, str):
+        return [result]
+    return [b.get("text", "") if isinstance(b, dict) else str(b) for b in result]
+
+
+def _one(result) -> dict:
+    return json.loads(_texts(result)[0])
+
+
+def _items(result) -> list[dict]:
+    return [json.loads(t) for t in _texts(result)]
+
+
+def _symptom(alert_text: str) -> str:
+    """Drop the templated metrics prefix: '<svc> p95 latency ... error rate N%. '"""
+    return re.sub(r"^.*?error rate \d+%\.\s*", "", alert_text)
+
+
+def _cause_logs(logs: list[str]) -> list[str]:
+    lines = [l for l in logs if " ALERT " not in l]
+    return [re.sub(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z\s*", "", l) for l in lines]
+
+
+def parse_labelled(text: str) -> dict[str, str]:
+    """Parse 'LABEL: value' blocks. Values may span several lines."""
+    names = "|".join(LABELS)
+    pattern = rf"^\s*({names})\s*:\s*(.*?)(?=^\s*(?:{names})\s*:|\Z)"
+    found = re.finditer(pattern, strip_thinking(text), flags=re.MULTILINE | re.DOTALL)
+    return {m.group(1): m.group(2).strip() for m in found}
+
+
+def _split_list(value: str) -> list[str]:
+    parts = []
+    for chunk in value.split("|"):
+        for line in chunk.splitlines():
+            line = re.sub(r"^\s*(?:[-*]|\d+[.)])\s*", "", line).strip().strip('"')
+            if line:
+                parts.append(line)
+    return parts
+
+
+def check_answer(text: str, names: list[str], logs: list[str]) -> tuple[dict | None, list[str]]:
+    """Turn the model's text into a validated dict. Returns (data, problems)."""
+    got = parse_labelled(text)
+    missing = [l for l in LABELS if not got.get(l)]
+    if missing:
+        return None, [f"missing lines: {', '.join(missing)}"]
+
+    problems = []
+    runbook = got["RUNBOOK"].strip().strip("`'\" ").split()[0] if got["RUNBOOK"].strip() else ""
+    if runbook not in names:
+        problems.append(f"RUNBOOK must be exactly one of {names}")
+    if sum(n in got["COMPARISON"] for n in names) < 2:
+        problems.append("COMPARISON must name at least two candidate runbooks")
+
+    joined = " ".join(" ".join(l.split()) for l in logs)
+    evidence = _split_list(got["EVIDENCE"])
+    grounded = [e for e in evidence if " ".join(e.split()) in joined]
+    if not grounded:
+        problems.append("EVIDENCE must be log lines copied exactly from the LOG LINES section")
+
+    confidence = got["CONFIDENCE"].strip().lower().rstrip(".").split()[0]
+    try:
+        analysis = Analysis(
+            comparison=got["COMPARISON"], chosen_runbook=runbook,
+            root_cause_hypothesis=got["ROOT CAUSE"], evidence=evidence or ["none"],
+            proposed_fix=_split_list(got["FIX"]) or ["none"],
+            confidence=confidence if confidence in ("low", "medium", "high") else "low")
+    except ValidationError as e:
+        return None, problems + [f"invalid fields: {e.error_count()} errors"]
+
+    data = analysis.model_dump()
+    data["grounded_evidence"] = f"{len(grounded)}/{len(evidence)}"
+    return data, problems
+
+
+def _step(state: IncidentState, text: str) -> list[str]:
+    return state.get("trace", []) + [text]
+
+
+# ---------------------------------------------------------------------- graph
+def build_graph(tools: list, llm, rewrite=None, use_past=True):
+    """rewrite: optional function(text) -> str that adds likely failure types to a query.
+    use_past: set False to hide past incidents (they can contain near-duplicates of the test case)."""
+    by_name = {t.name: t for t in tools}
+
+    async def call(name: str, **args):
+        return await by_name[name].ainvoke(args)
+
+    async def gather(state: IncidentState) -> dict:
+        iid = state["incident_id"]
+        alert = _one(await call("get_alert", incident_id=iid))
+        metrics = _one(await call("get_metrics", incident_id=iid))
+        logs = _texts(await call("search_logs", incident_id=iid, query="", limit=50))
+        return {"alert": alert, "metrics": metrics, "logs": logs,
+                "trace": _step(state, f"gather: alert, metrics, {len(logs)} log lines")}
+
+    async def retrieve(state: IncidentState) -> dict:
+        iid = state["incident_id"]
+        symptom = _symptom(state["alert"]["alert_text"])
+        base = symptom + "\n" + "\n".join(_cause_logs(state["logs"]))
+        previous = state.get("analysis")
+
+        queries = [base]
+        if rewrite:        # an LLM names likely failure types; this widens recall
+            queries.append(base + "\n" + await asyncio.to_thread(rewrite, base))
+        if previous:       # retry: also search with what the model suspected
+            queries.append(base + "\n" + previous["root_cause_hypothesis"])
+
+        rankings = []
+        for q in queries:
+            hits = _items(await call("search_runbooks", query=q, limit=N_CANDIDATES))
+            rankings.append([h["runbook"] for h in hits])
+
+        names: list[str] = []                       # round-robin merge, no duplicates
+        for rank in range(max(len(r) for r in rankings)):
+            for r in rankings:
+                if rank < len(r) and r[rank] not in names:
+                    names.append(r[rank])
+        names = names[:N_CANDIDATES]
+        if previous and previous["chosen_runbook"] not in names:
+            names.append(previous["chosen_runbook"])  # never drop the earlier favourite
+        runbooks = {n: _texts(await call("get_runbook", runbook_name=n))[0] for n in names}
+
+        past = _items(await call("search_past_incidents", query=symptom,
+                                 current_incident_id=iid, limit=3))
+        return {"candidates": names, "runbooks": runbooks, "past_incidents": past,
+                "trace": _step(state, f"retrieve ({len(queries)} queries): read runbooks {names}")}
+
+    async def analyze(state: IncidentState) -> dict:
+        names = state["candidates"]
+        runbook_block = "\n\n".join(f"=== RUNBOOK: {n} ===\n{t}" for n, t in state["runbooks"].items())
+        past_block = "\n".join(f"- {p['incident_id']}: root cause: {p['root_cause']}"
+                               for p in state["past_incidents"]) or "none"
+        prompt = f"""You are an on-call incident investigator. Decide which runbook applies.
+
+ALERT: {state['alert']['alert_text']}
+METRICS: {json.dumps(state['metrics'])}
+LOG LINES:
+{chr(10).join(state['logs'])}
+
+CANDIDATE RUNBOOKS (choose exactly one name from this list: {names}):
+{runbook_block}
+
+SIMILAR PAST INCIDENTS (hints only, may be unrelated):
+{past_block}
+
+Answer with exactly these six lines and nothing else:
+COMPARISON: two sentences naming at least two candidate runbooks and saying which fits the log lines better
+RUNBOOK: the one chosen runbook name
+ROOT CAUSE: one or two sentences based on the log lines
+EVIDENCE: log lines copied exactly from above, separated by " | "
+FIX: steps copied from the chosen runbook's Fix section, separated by " | "
+CONFIDENCE: low, medium or high
+
+Rules:
+- Write real content on every line. Never write instructions or placeholders.
+- confidence is "high" only if specific log lines match the chosen runbook's symptoms or causes
+  and no other candidate fits as well. If two candidates both fit, use "low" or "medium"."""
+
+        data, problems, feedback = None, ["no attempt"], ""
+        for _ in range(2):                           # one re-ask with specific feedback
+            reply = await llm.ainvoke(prompt + feedback)
+            text = reply.content if isinstance(reply.content, str) else _texts(reply.content)[0]
+            data, problems = check_answer(text, names, state["logs"])
+            if data and not problems:
+                break
+            feedback = ("\n\nYour previous answer was rejected: " + "; ".join(problems) +
+                        ". Answer again with six lines of real content.")
+        if data is None:                             # model never produced a usable answer
+            data = {"comparison": "", "chosen_runbook": names[0], "root_cause_hypothesis": "",
+                    "evidence": [], "proposed_fix": [], "confidence": "low",
+                    "grounded_evidence": "0/0"}
+        data["valid"] = not problems
+        data["problems"] = problems
+        if problems:
+            data["confidence"] = "low"
+        attempts = state.get("attempts", 0) + 1
+        return {"analysis": data, "attempts": attempts,
+                "trace": _step(state, f"analyze #{attempts}: {data['chosen_runbook']} ({data['confidence']})")}
+
+    def route(state: IncidentState) -> str:
+        if state["analysis"]["confidence"] == "low" and state["attempts"] < MAX_ATTEMPTS:
+            return "retrieve"
+        return END
+
+    g = StateGraph(IncidentState)
+    g.add_node("gather", gather)
+    g.add_node("retrieve", retrieve)
+    g.add_node("analyze", analyze)
+    g.add_edge(START, "gather")
+    g.add_edge("gather", "retrieve")
+    g.add_edge("retrieve", "analyze")
+    g.add_conditional_edges("analyze", route, {"retrieve": "retrieve", END: END})
+    return g.compile()

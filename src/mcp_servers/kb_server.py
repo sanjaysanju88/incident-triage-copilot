@@ -35,25 +35,31 @@ def list_runbooks() -> list[dict]:
     Use the name with get_runbook."""
     result = []
     for name in _runbook_names():
-        first_line = (RUNBOOK_DIR / f"{name}.md").read_text(encoding="utf-8").splitlines()[0]
+        firsline = (RUNBOOK_DIR / f"{name}.md").read_text(encoding="utf-8").splitlines()[0]
         result.append({"name": name, "title": first_line.lstrip("# ").strip()})
     return result
 
 
 @mcp.tool()
 def search_runbooks(query: str, limit: int = 4) -> list[dict]:
-    """Search runbook sections by meaning and keywords (hybrid search).
-    Describe symptoms and evidence in the query, for example
-    'heap usage rising, pods restarting with OOMKilled'.
-    Returns the best matching sections, best first. limit must be 1 to 10."""
+    """Find the runbooks that best match a description of symptoms and evidence,
+    for example 'heap usage rising, pods restarting with OOMKilled'.
+    Returns distinct runbooks (at least 3), best first, each with a short snippet.
+    The snippet is only a hint: ALWAYS call get_runbook on the best match to read
+    its Fix section before answering. limit must be 1 to 10."""
     if not query.strip():
         raise ToolError("query must not be empty.")
     if not 1 <= limit <= 10:
         raise ToolError("limit must be between 1 and 10.")
-    docs = hybrid_search(query, k=20)[:limit]
-    return [{"runbook": d.metadata["runbook"], "section": d.metadata["section"],
-             "text": d.page_content} for d in docs]
 
+    best: dict = {}                      # one entry per runbook, best chunk first
+    for d in hybrid_search(query, k=20):
+        best.setdefault(d.metadata["runbook"], d)
+    top = list(best.values())[:max(limit, 3)]
+    return [{"runbook": d.metadata["runbook"],
+             "best_matching_section": d.metadata["section"],
+             "snippet": d.page_content[:300],
+             "next_step": "call get_runbook to read the full runbook"} for d in top]
 
 @mcp.tool()
 def get_runbook(runbook_name: str) -> str:
