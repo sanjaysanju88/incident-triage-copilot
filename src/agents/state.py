@@ -28,3 +28,7 @@ class IncidentState(TypedDict, total=False):
     analysis: dict
     attempts: int
     trace: list[str]
+    ticket_draft: dict
+    approval: dict
+    ticket: dict
+    outcome: str

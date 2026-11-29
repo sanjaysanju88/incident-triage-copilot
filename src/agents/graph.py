@@ -5,18 +5,18 @@ The model only makes one judgment call, in `analyze`.
 """
 import asyncio
 import json
-import random
 import re
 
 from langgraph.graph import END, START, StateGraph
 
 from pydantic import ValidationError
 
+from src.agents.approval import add_approval
 from src.agents.investigator import strip_thinking
 from src.agents.state import Analysis, IncidentState
 
 MAX_ATTEMPTS = 2
-LABELS = ["COMPARISON", "RUNBOOK", "ROOT CAUSE", "EVIDENCE", "FIX", "CONFIDENCE"]
+LABELS = ["COMPARISON", "RUNBOOK", "ROOT CAUSE", "EVIDENCE", "CONFIDENCE"]
 N_CANDIDATES = 5  # retrieval recall caps accuracy, so show the model 5 runbooks
 
 
@@ -33,7 +33,11 @@ def _one(result) -> dict:
 
 
 def _items(result) -> list[dict]:
-    return [json.loads(t) for t in _texts(result)]
+    out = []
+    for text in _texts(result):
+        data = json.loads(text)
+        out.extend(data if isinstance(data, list) else [data])
+    return out
 
 
 def _symptom(alert_text: str) -> str:
@@ -64,7 +68,21 @@ def _split_list(value: str) -> list[str]:
     return parts
 
 
-def check_answer(text: str, names: list[str], logs: list[str]) -> tuple[dict | None, list[str]]:
+def _fix_steps(runbook_text: str) -> list[str]:
+    """Copy the bullets of the runbook's '## Fix' section. Code copies them, the model never writes them."""
+    match = re.search(r"^##\s*Fix\s*\n(.*?)(?=^##\s|\Z)", runbook_text, flags=re.MULTILINE | re.DOTALL)
+    if not match:
+        return []
+    steps = []
+    for line in match.group(1).splitlines():
+        line = re.sub(r"^\s*(?:[-*]|\d+[.)])\s*", "", line).strip()
+        if line:
+            steps.append(line)
+    return steps
+
+
+def check_answer(text: str, names: list[str], logs: list[str],
+                 runbooks: dict[str, str]) -> tuple[dict | None, list[str]]:
     """Turn the model's text into a validated dict. Returns (data, problems)."""
     got = parse_labelled(text)
     missing = [l for l in LABELS if not got.get(l)]
@@ -89,7 +107,7 @@ def check_answer(text: str, names: list[str], logs: list[str]) -> tuple[dict | N
         analysis = Analysis(
             comparison=got["COMPARISON"], chosen_runbook=runbook,
             root_cause_hypothesis=got["ROOT CAUSE"], evidence=evidence or ["none"],
-            proposed_fix=_split_list(got["FIX"]) or ["none"],
+            proposed_fix=_fix_steps(runbooks.get(runbook, "")) or ["See the runbook's Fix section"],
             confidence=confidence if confidence in ("low", "medium", "high") else "low")
     except ValidationError as e:
         return None, problems + [f"invalid fields: {e.error_count()} errors"]
@@ -104,7 +122,7 @@ def _step(state: IncidentState, text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------- graph
-def build_graph(tools: list, llm, rewrite=None, use_past=True):
+def build_graph(tools: list, llm, rewrite=None, use_past=True, approval=False, checkpointer=None):
     """rewrite: optional function(text) -> str that adds likely failure types to a query.
     use_past: set False to hide past incidents (they can contain near-duplicates of the test case)."""
     by_name = {t.name: t for t in tools}
@@ -154,17 +172,14 @@ def build_graph(tools: list, llm, rewrite=None, use_past=True):
 
     async def analyze(state: IncidentState) -> dict:
         names = state["candidates"]
-        order = list(names)
-        random.Random(state["incident_id"]).shuffle(order)   # no position bias from retrieval rank
-        runbook_block = "\n\n".join(f"=== RUNBOOK: {n} ===\n{state['runbooks'][n]}" for n in order)
+        runbook_block = "\n\n".join(f"=== RUNBOOK: {n} ===\n{t}" for n, t in state["runbooks"].items())
         past_block = "\n".join(f"- {p['incident_id']}: root cause: {p['root_cause']}"
                                for p in state["past_incidents"]) or "none"
         prompt = f"""You are an on-call incident investigator. Decide which runbook applies.
 
-ALERT: {state['alert']['alert_text']}
-METRICS: {json.dumps(state['metrics'])}
+SYMPTOM REPORTED: {_symptom(state['alert']['alert_text'])}
 LOG LINES:
-{chr(10).join(state['logs'])}
+{chr(10).join(_cause_logs(state['logs']))}
 
 CANDIDATE RUNBOOKS (choose exactly one name from this list: {names}):
 {runbook_block}
@@ -172,15 +187,16 @@ CANDIDATE RUNBOOKS (choose exactly one name from this list: {names}):
 SIMILAR PAST INCIDENTS (hints only, may be unrelated):
 {past_block}
 
-Answer with exactly these six lines and nothing else:
+Answer with exactly these five lines and nothing else:
 COMPARISON: two sentences naming at least two candidate runbooks and saying which fits the log lines better
 RUNBOOK: the one chosen runbook name
 ROOT CAUSE: one or two sentences based on the log lines
 EVIDENCE: log lines copied exactly from above, separated by " | "
-FIX: steps copied from the chosen runbook's Fix section, separated by " | "
 CONFIDENCE: low, medium or high
 
 Rules:
+- The symptom is only what users noticed. Many different causes produce the same symptom,
+  so decide from the log lines.
 - Write real content on every line. Never write instructions or placeholders.
 - confidence is "high" only if specific log lines match the chosen runbook's symptoms or causes
   and no other candidate fits as well. If two candidates both fit, use "low" or "medium"."""
@@ -189,11 +205,11 @@ Rules:
         for _ in range(2):                           # one re-ask with specific feedback
             reply = await llm.ainvoke(prompt + feedback)
             text = reply.content if isinstance(reply.content, str) else _texts(reply.content)[0]
-            data, problems = check_answer(text, names, state["logs"])
+            data, problems = check_answer(text, names, state["logs"], state["runbooks"])
             if data and not problems:
                 break
             feedback = ("\n\nYour previous answer was rejected: " + "; ".join(problems) +
-                        ". Answer again with six lines of real content.")
+                        ". Answer again with five lines of real content.")
         if data is None:                             # model never produced a usable answer
             data = {"comparison": "", "chosen_runbook": names[0], "root_cause_hypothesis": "",
                     "evidence": [], "proposed_fix": [], "confidence": "low",
@@ -209,7 +225,7 @@ Rules:
     def route(state: IncidentState) -> str:
         if state["analysis"]["confidence"] == "low" and state["attempts"] < MAX_ATTEMPTS:
             return "retrieve"
-        return END
+        return "done"
 
     g = StateGraph(IncidentState)
     g.add_node("gather", gather)
@@ -218,5 +234,8 @@ Rules:
     g.add_edge(START, "gather")
     g.add_edge("gather", "retrieve")
     g.add_edge("retrieve", "analyze")
-    g.add_conditional_edges("analyze", route, {"retrieve": "retrieve", END: END})
-    return g.compile()
+    g.add_conditional_edges("analyze", route,
+                            {"retrieve": "retrieve", "done": "plan_ticket" if approval else END})
+    if approval:
+        add_approval(g, call, _items)
+    return g.compile(checkpointer=checkpointer)
