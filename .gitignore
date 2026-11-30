@@ -5,3 +5,6 @@ __pycache__/
 data/chroma_db/
 *.sqlite
 *.db
+data/tickets/
+*.sqlite-shm
+*.sqlite-wal
