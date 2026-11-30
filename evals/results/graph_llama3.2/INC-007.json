@@ -5,19 +5,19 @@
   "candidates": [
     "database_replication_lag",
     "db_connection_pool_exhausted",
-    "high_api_latency",
     "slow_database_queries",
-    "database_deadlocks"
+    "high_api_latency",
+    "high_cpu_usage"
   ],
   "in_candidates": false,
   "correct": false,
-  "confidence": "medium",
+  "confidence": "low",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "2/2",
+  "grounded_evidence": "3/3",
   "attempts": 2,
-  "seconds": 63.4,
-  "llm_calls": 2,
-  "input_tokens": 3778,
-  "output_tokens": 446
+  "seconds": 64.8,
+  "llm_calls": 3,
+  "input_tokens": 5363,
+  "output_tokens": 393
 }

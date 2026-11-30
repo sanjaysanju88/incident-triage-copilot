@@ -1,7 +1,7 @@
 {
   "id": "INC-016",
   "expected": "memory_leak",
-  "chosen": "high_api_latency",
+  "chosen": "memory_leak",
   "candidates": [
     "high_api_latency",
     "memory_leak",
@@ -10,14 +10,14 @@
     "config_change_regression"
   ],
   "in_candidates": true,
-  "correct": false,
+  "correct": true,
   "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "2/2",
+  "grounded_evidence": "3/3",
   "attempts": 1,
-  "seconds": 42.3,
-  "llm_calls": 2,
-  "input_tokens": 3884,
-  "output_tokens": 432
+  "seconds": 32.3,
+  "llm_calls": 1,
+  "input_tokens": 1807,
+  "output_tokens": 141
 }

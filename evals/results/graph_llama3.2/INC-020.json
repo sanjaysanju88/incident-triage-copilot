@@ -1,7 +1,7 @@
 {
   "id": "INC-020",
   "expected": "pod_crashloopbackoff",
-  "chosen": "high_api_latency",
+  "chosen": "db_connection_pool_exhausted",
   "candidates": [
     "slow_database_queries",
     "db_connection_pool_exhausted",
@@ -14,10 +14,10 @@
   "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "4/4",
-  "attempts": 1,
-  "seconds": 34.3,
-  "llm_calls": 1,
-  "input_tokens": 1883,
-  "output_tokens": 224
+  "grounded_evidence": "3/3",
+  "attempts": 2,
+  "seconds": 77.0,
+  "llm_calls": 3,
+  "input_tokens": 5299,
+  "output_tokens": 548
 }

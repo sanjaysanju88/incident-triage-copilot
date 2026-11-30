@@ -1,7 +1,7 @@
 {
   "id": "INC-008",
   "expected": "dns_resolution_failure",
-  "chosen": "config_change_regression",
+  "chosen": "high_api_latency",
   "candidates": [
     "dns_resolution_failure",
     "high_api_latency",
@@ -16,8 +16,8 @@
   "problems": [],
   "grounded_evidence": "2/2",
   "attempts": 1,
-  "seconds": 34.3,
+  "seconds": 33.7,
   "llm_calls": 2,
-  "input_tokens": 4176,
-  "output_tokens": 267
+  "input_tokens": 3929,
+  "output_tokens": 260
 }

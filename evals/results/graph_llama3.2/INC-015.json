@@ -1,7 +1,7 @@
 {
   "id": "INC-015",
   "expected": "log_pipeline_delay",
-  "chosen": "high_api_latency",
+  "chosen": "high_cpu_usage",
   "candidates": [
     "high_cpu_usage",
     "db_connection_pool_exhausted",
@@ -14,10 +14,10 @@
   "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "4/4",
+  "grounded_evidence": "3/3",
   "attempts": 1,
-  "seconds": 35.7,
+  "seconds": 31.9,
   "llm_calls": 1,
-  "input_tokens": 1949,
-  "output_tokens": 295
+  "input_tokens": 1828,
+  "output_tokens": 109
 }

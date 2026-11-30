@@ -11,13 +11,13 @@
   ],
   "in_candidates": true,
   "correct": false,
-  "confidence": "medium",
+  "confidence": "low",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "2/2",
+  "grounded_evidence": "3/3",
   "attempts": 2,
-  "seconds": 63.9,
+  "seconds": 65.3,
   "llm_calls": 2,
-  "input_tokens": 3896,
-  "output_tokens": 461
+  "input_tokens": 3648,
+  "output_tokens": 242
 }
