@@ -2,11 +2,23 @@
 
 Flow: plan_ticket -> approval_gate (pauses for a human) -> file_ticket | declined
 
+The reviewer may approve, reject, edit the title, or pick a different candidate runbook.
+Fix steps are always copied from a runbook file by code, never written by the model.
+
 Note: LangGraph re-runs a paused node from its first line when it resumes, so the
 gate contains nothing but the interrupt. The write action lives in its own node.
 """
 from langgraph.graph import END
 from langgraph.types import interrupt
+
+
+def _describe(a: dict, runbook: str, steps: list[str], note: str = "") -> str:
+    text = (f"Runbook: {runbook}\n"
+            f"Root cause hypothesis: {a['root_cause_hypothesis']}\n"
+            "Evidence:\n" + "\n".join(f"- {e}" for e in a["evidence"]) + "\n"
+            "Proposed fix:\n" + "\n".join(f"- {s}" for s in steps) + "\n"
+            f"Model confidence: {a['confidence']} (answer valid: {a['valid']})")
+    return (text + ("\n" + note if note else ""))[:2000]
 
 
 def add_approval(g, call, items):
@@ -15,14 +27,10 @@ def add_approval(g, call, items):
 
     async def plan_ticket(state) -> dict:
         a, iid = state["analysis"], state["incident_id"]
-        description = (
-            f"Runbook: {a['chosen_runbook']}\n"
-            f"Root cause hypothesis: {a['root_cause_hypothesis']}\n"
-            "Evidence:\n" + "\n".join(f"- {e}" for e in a["evidence"]) + "\n"
-            "Proposed fix:\n" + "\n".join(f"- {s}" for s in a["proposed_fix"]) + "\n"
-            f"Model confidence: {a['confidence']} (answer valid: {a['valid']})")
-        draft = {"incident_id": iid, "title": f"{iid}: {state['alert']['title']} (suspected: {a['chosen_runbook']})"[:120],
-                 "description": description[:2000], "severity": state["alert"]["severity"]}
+        draft = {"incident_id": iid,
+                 "title": f"{iid}: {state['alert']['title']} (suspected: {a['chosen_runbook']})"[:120],
+                 "description": _describe(a, a["chosen_runbook"], a["proposed_fix"]),
+                 "severity": state["alert"]["severity"]}
         return {"ticket_draft": draft, "trace": _trace(state, "plan_ticket: draft ready")}
 
     def approval_gate(state) -> dict:
@@ -40,12 +48,24 @@ def add_approval(g, call, items):
                 "trace": _trace(state, f"approval_gate: {'approved' if decision['approved'] else 'rejected'}")}
 
     async def file_ticket(state) -> dict:
+        a, iid = state["analysis"], state["incident_id"]
+        decision = state["approval"]
         draft = dict(state["ticket_draft"])
+
+        override = decision.get("runbook")
+        if override and override != a["chosen_runbook"] and override in state["runbooks"]:
+            from src.agents.graph import _fix_steps   # imported here because graph.py imports this module
+            steps = _fix_steps(state["runbooks"][override]) or ["See the runbook's Fix section"]
+            draft["title"] = f"{iid}: {state['alert']['title']} (reviewer chose: {override})"[:120]
+            draft["description"] = _describe(
+                a, override, steps,
+                note=f"Reviewer chose {override}; the model had suggested {a['chosen_runbook']}. "
+                     "The hypothesis above was written for the model's choice.")
         for key in ("title", "severity"):               # the human may edit these two
-            if state["approval"].get(key):
-                draft[key] = state["approval"][key]
-        existing = [t for t in items(await call("list_tickets"))
-                    if t.get("incident_id") == draft["incident_id"]]
+            if decision.get(key):
+                draft[key] = decision[key]
+
+        existing = [t for t in items(await call("list_tickets")) if t.get("incident_id") == iid]
         if existing:                                    # never file the same incident twice
             return {"ticket": existing[0], "outcome": "already_filed",
                     "trace": _trace(state, f"file_ticket: {existing[0]['ticket_id']} already exists")}

@@ -1,23 +1,23 @@
 {
   "id": "INC-005",
   "expected": "db_connection_pool_exhausted",
-  "chosen": "high_api_latency",
+  "chosen": "slow_database_queries",
   "candidates": [
     "db_connection_pool_exhausted",
     "high_api_latency",
     "slow_database_queries",
     "memory_leak",
-    "high_cpu_usage"
+    "third_party_api_outage"
   ],
   "in_candidates": true,
   "correct": false,
   "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "2/2",
-  "attempts": 1,
-  "seconds": 38.0,
+  "grounded_evidence": "3/3",
+  "attempts": 2,
+  "seconds": 64.7,
   "llm_calls": 2,
-  "input_tokens": 3923,
-  "output_tokens": 390
+  "input_tokens": 3645,
+  "output_tokens": 336
 }

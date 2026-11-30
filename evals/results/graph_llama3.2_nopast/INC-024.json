@@ -1,7 +1,7 @@
 {
   "id": "INC-024",
   "expected": "ssl_certificate_expiry",
-  "chosen": "high_api_latency",
+  "chosen": "db_connection_pool_exhausted",
   "candidates": [
     "high_api_latency",
     "db_connection_pool_exhausted",
@@ -16,8 +16,8 @@
   "problems": [],
   "grounded_evidence": "3/3",
   "attempts": 1,
-  "seconds": 42.4,
+  "seconds": 39.3,
   "llm_calls": 2,
-  "input_tokens": 3878,
-  "output_tokens": 439
+  "input_tokens": 3474,
+  "output_tokens": 283
 }

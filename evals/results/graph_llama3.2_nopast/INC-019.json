@@ -15,9 +15,9 @@
   "valid": true,
   "problems": [],
   "grounded_evidence": "3/3",
-  "attempts": 2,
-  "seconds": 69.3,
-  "llm_calls": 2,
-  "input_tokens": 3900,
-  "output_tokens": 531
+  "attempts": 1,
+  "seconds": 34.7,
+  "llm_calls": 1,
+  "input_tokens": 1754,
+  "output_tokens": 147
 }

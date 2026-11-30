@@ -16,8 +16,8 @@
   "problems": [],
   "grounded_evidence": "3/3",
   "attempts": 1,
-  "seconds": 35.4,
+  "seconds": 34.5,
   "llm_calls": 1,
-  "input_tokens": 1986,
-  "output_tokens": 265
+  "input_tokens": 1781,
+  "output_tokens": 148
 }

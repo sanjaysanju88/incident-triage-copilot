@@ -1,23 +1,23 @@
 {
   "id": "INC-017",
   "expected": "message_queue_backlog",
-  "chosen": "message_queue_backlog",
+  "chosen": "db_connection_pool_exhausted",
   "candidates": [
     "high_cpu_usage",
     "db_connection_pool_exhausted",
-    "message_queue_backlog",
     "oom_killed_container",
+    "message_queue_backlog",
     "log_pipeline_delay"
   ],
   "in_candidates": true,
-  "correct": true,
+  "correct": false,
   "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "3/3",
-  "attempts": 2,
-  "seconds": 68.8,
-  "llm_calls": 2,
-  "input_tokens": 3904,
-  "output_tokens": 453
+  "grounded_evidence": "2/2",
+  "attempts": 1,
+  "seconds": 31.6,
+  "llm_calls": 1,
+  "input_tokens": 1779,
+  "output_tokens": 146
 }

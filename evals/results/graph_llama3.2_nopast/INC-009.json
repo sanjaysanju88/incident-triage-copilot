@@ -1,23 +1,23 @@
 {
   "id": "INC-009",
   "expected": "expired_api_credentials",
-  "chosen": "high_api_latency",
+  "chosen": "expired_api_credentials",
   "candidates": [
     "high_api_latency",
     "redis_cache_cold_start",
     "expired_api_credentials",
-    "slow_database_queries",
-    "db_connection_pool_exhausted"
+    "db_connection_pool_exhausted",
+    "slow_database_queries"
   ],
   "in_candidates": true,
-  "correct": false,
-  "confidence": "low",
+  "correct": true,
+  "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "4/4",
-  "attempts": 2,
-  "seconds": 70.5,
+  "grounded_evidence": "2/2",
+  "attempts": 1,
+  "seconds": 36.8,
   "llm_calls": 2,
-  "input_tokens": 3850,
-  "output_tokens": 553
+  "input_tokens": 3510,
+  "output_tokens": 283
 }

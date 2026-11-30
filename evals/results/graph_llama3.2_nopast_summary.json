@@ -17,10 +17,10 @@
     "problems": [],
     "grounded_evidence": "2/2",
     "attempts": 1,
-    "seconds": 44.4,
+    "seconds": 47.3,
     "llm_calls": 2,
-    "input_tokens": 3966,
-    "output_tokens": 441
+    "input_tokens": 3642,
+    "output_tokens": 259
   },
   {
     "id": "INC-002",
@@ -38,12 +38,12 @@
     "confidence": "low",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 2,
-    "seconds": 63.2,
+    "seconds": 61.3,
     "llm_calls": 2,
-    "input_tokens": 4112,
-    "output_tokens": 402
+    "input_tokens": 3722,
+    "output_tokens": 280
   },
   {
     "id": "INC-003",
@@ -63,10 +63,10 @@
     "problems": [],
     "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 30.9,
+    "seconds": 29.6,
     "llm_calls": 1,
-    "input_tokens": 1827,
-    "output_tokens": 187
+    "input_tokens": 1647,
+    "output_tokens": 104
   },
   {
     "id": "INC-004",
@@ -84,35 +84,35 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 29.7,
+    "seconds": 29.8,
     "llm_calls": 1,
-    "input_tokens": 2028,
-    "output_tokens": 150
+    "input_tokens": 1830,
+    "output_tokens": 113
   },
   {
     "id": "INC-005",
     "expected": "db_connection_pool_exhausted",
-    "chosen": "high_api_latency",
+    "chosen": "slow_database_queries",
     "candidates": [
       "db_connection_pool_exhausted",
       "high_api_latency",
       "slow_database_queries",
       "memory_leak",
-      "high_cpu_usage"
+      "third_party_api_outage"
     ],
     "in_candidates": true,
     "correct": false,
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
-    "attempts": 1,
-    "seconds": 38.0,
+    "grounded_evidence": "3/3",
+    "attempts": 2,
+    "seconds": 64.7,
     "llm_calls": 2,
-    "input_tokens": 3923,
-    "output_tokens": 390
+    "input_tokens": 3645,
+    "output_tokens": 336
   },
   {
     "id": "INC-006",
@@ -130,40 +130,40 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 30.4,
+    "seconds": 32.7,
     "llm_calls": 1,
-    "input_tokens": 1854,
-    "output_tokens": 168
+    "input_tokens": 1670,
+    "output_tokens": 132
   },
   {
     "id": "INC-007",
     "expected": "disk_space_full",
-    "chosen": "high_api_latency",
+    "chosen": "slow_database_queries",
     "candidates": [
       "database_replication_lag",
       "db_connection_pool_exhausted",
-      "high_api_latency",
       "slow_database_queries",
+      "high_api_latency",
       "database_deadlocks"
     ],
     "in_candidates": false,
     "correct": false,
-    "confidence": "low",
+    "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "4/4",
-    "attempts": 2,
-    "seconds": 67.2,
-    "llm_calls": 2,
-    "input_tokens": 3778,
-    "output_tokens": 523
+    "grounded_evidence": "3/3",
+    "attempts": 1,
+    "seconds": 30.5,
+    "llm_calls": 1,
+    "input_tokens": 1690,
+    "output_tokens": 107
   },
   {
     "id": "INC-008",
     "expected": "dns_resolution_failure",
-    "chosen": "config_change_regression",
+    "chosen": "dns_resolution_failure",
     "candidates": [
       "dns_resolution_failure",
       "high_api_latency",
@@ -172,39 +172,39 @@
       "config_change_regression"
     ],
     "in_candidates": true,
-    "correct": false,
+    "correct": true,
+    "confidence": "medium",
+    "valid": true,
+    "problems": [],
+    "grounded_evidence": "3/3",
+    "attempts": 1,
+    "seconds": 32.6,
+    "llm_calls": 1,
+    "input_tokens": 1891,
+    "output_tokens": 178
+  },
+  {
+    "id": "INC-009",
+    "expected": "expired_api_credentials",
+    "chosen": "expired_api_credentials",
+    "candidates": [
+      "high_api_latency",
+      "redis_cache_cold_start",
+      "expired_api_credentials",
+      "db_connection_pool_exhausted",
+      "slow_database_queries"
+    ],
+    "in_candidates": true,
+    "correct": true,
     "confidence": "medium",
     "valid": true,
     "problems": [],
     "grounded_evidence": "2/2",
     "attempts": 1,
-    "seconds": 40.4,
+    "seconds": 36.8,
     "llm_calls": 2,
-    "input_tokens": 4183,
-    "output_tokens": 395
-  },
-  {
-    "id": "INC-009",
-    "expected": "expired_api_credentials",
-    "chosen": "high_api_latency",
-    "candidates": [
-      "high_api_latency",
-      "redis_cache_cold_start",
-      "expired_api_credentials",
-      "slow_database_queries",
-      "db_connection_pool_exhausted"
-    ],
-    "in_candidates": true,
-    "correct": false,
-    "confidence": "low",
-    "valid": true,
-    "problems": [],
-    "grounded_evidence": "4/4",
-    "attempts": 2,
-    "seconds": 70.5,
-    "llm_calls": 2,
-    "input_tokens": 3850,
-    "output_tokens": 553
+    "input_tokens": 3510,
+    "output_tokens": 283
   },
   {
     "id": "INC-010",
@@ -224,33 +224,33 @@
     "problems": [],
     "grounded_evidence": "2/2",
     "attempts": 1,
-    "seconds": 32.4,
-    "llm_calls": 1,
-    "input_tokens": 1931,
-    "output_tokens": 220
+    "seconds": 36.0,
+    "llm_calls": 2,
+    "input_tokens": 3524,
+    "output_tokens": 245
   },
   {
     "id": "INC-011",
     "expected": "file_descriptor_exhaustion",
-    "chosen": "high_api_latency",
+    "chosen": "file_descriptor_exhaustion",
     "candidates": [
       "file_descriptor_exhaustion",
-      "disk_io_saturation",
       "high_api_latency",
       "db_connection_pool_exhausted",
-      "slow_database_queries"
+      "slow_database_queries",
+      "disk_io_saturation"
     ],
     "in_candidates": true,
-    "correct": false,
-    "confidence": "low",
+    "correct": true,
+    "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 2,
-    "seconds": 80.3,
+    "seconds": 73.4,
     "llm_calls": 4,
-    "input_tokens": 7734,
-    "output_tokens": 901
+    "input_tokens": 6945,
+    "output_tokens": 568
   },
   {
     "id": "INC-012",
@@ -268,12 +268,12 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 32.2,
+    "seconds": 31.2,
     "llm_calls": 1,
-    "input_tokens": 1947,
-    "output_tokens": 215
+    "input_tokens": 1749,
+    "output_tokens": 134
   },
   {
     "id": "INC-013",
@@ -291,12 +291,12 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "4/4",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 33.1,
+    "seconds": 37.3,
     "llm_calls": 1,
-    "input_tokens": 1942,
-    "output_tokens": 240
+    "input_tokens": 1764,
+    "output_tokens": 154
   },
   {
     "id": "INC-014",
@@ -305,21 +305,21 @@
     "candidates": [
       "high_api_latency",
       "db_connection_pool_exhausted",
+      "rate_limit_429_spike",
       "high_cpu_usage",
-      "slow_database_queries",
-      "rate_limit_429_spike"
+      "slow_database_queries"
     ],
     "in_candidates": false,
     "correct": false,
-    "confidence": "medium",
+    "confidence": "low",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
-    "attempts": 1,
-    "seconds": 37.1,
-    "llm_calls": 1,
-    "input_tokens": 1911,
-    "output_tokens": 225
+    "grounded_evidence": "3/3",
+    "attempts": 2,
+    "seconds": 61.9,
+    "llm_calls": 2,
+    "input_tokens": 3428,
+    "output_tokens": 277
   },
   {
     "id": "INC-015",
@@ -339,15 +339,15 @@
     "problems": [],
     "grounded_evidence": "2/2",
     "attempts": 1,
-    "seconds": 36.6,
+    "seconds": 31.1,
     "llm_calls": 1,
-    "input_tokens": 1949,
-    "output_tokens": 228
+    "input_tokens": 1756,
+    "output_tokens": 141
   },
   {
     "id": "INC-016",
     "expected": "memory_leak",
-    "chosen": "high_api_latency",
+    "chosen": "memory_leak",
     "candidates": [
       "high_api_latency",
       "memory_leak",
@@ -356,39 +356,39 @@
       "config_change_regression"
     ],
     "in_candidates": true,
+    "correct": true,
+    "confidence": "medium",
+    "valid": true,
+    "problems": [],
+    "grounded_evidence": "3/3",
+    "attempts": 1,
+    "seconds": 32.1,
+    "llm_calls": 1,
+    "input_tokens": 1733,
+    "output_tokens": 170
+  },
+  {
+    "id": "INC-017",
+    "expected": "message_queue_backlog",
+    "chosen": "db_connection_pool_exhausted",
+    "candidates": [
+      "high_cpu_usage",
+      "db_connection_pool_exhausted",
+      "oom_killed_container",
+      "message_queue_backlog",
+      "log_pipeline_delay"
+    ],
+    "in_candidates": true,
     "correct": false,
     "confidence": "medium",
     "valid": true,
     "problems": [],
     "grounded_evidence": "2/2",
     "attempts": 1,
-    "seconds": 37.2,
+    "seconds": 31.6,
     "llm_calls": 1,
-    "input_tokens": 1931,
-    "output_tokens": 242
-  },
-  {
-    "id": "INC-017",
-    "expected": "message_queue_backlog",
-    "chosen": "message_queue_backlog",
-    "candidates": [
-      "high_cpu_usage",
-      "db_connection_pool_exhausted",
-      "message_queue_backlog",
-      "oom_killed_container",
-      "log_pipeline_delay"
-    ],
-    "in_candidates": true,
-    "correct": true,
-    "confidence": "medium",
-    "valid": true,
-    "problems": [],
-    "grounded_evidence": "3/3",
-    "attempts": 2,
-    "seconds": 68.8,
-    "llm_calls": 2,
-    "input_tokens": 3904,
-    "output_tokens": 453
+    "input_tokens": 1779,
+    "output_tokens": 146
   },
   {
     "id": "INC-018",
@@ -406,12 +406,12 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 31.7,
+    "seconds": 40.3,
     "llm_calls": 1,
-    "input_tokens": 1936,
-    "output_tokens": 180
+    "input_tokens": 1742,
+    "output_tokens": 130
   },
   {
     "id": "INC-019",
@@ -430,11 +430,11 @@
     "valid": true,
     "problems": [],
     "grounded_evidence": "3/3",
-    "attempts": 2,
-    "seconds": 69.3,
-    "llm_calls": 2,
-    "input_tokens": 3900,
-    "output_tokens": 531
+    "attempts": 1,
+    "seconds": 34.7,
+    "llm_calls": 1,
+    "input_tokens": 1754,
+    "output_tokens": 147
   },
   {
     "id": "INC-020",
@@ -452,12 +452,12 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "4/4",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 42.3,
-    "llm_calls": 2,
-    "input_tokens": 3793,
-    "output_tokens": 465
+    "seconds": 33.6,
+    "llm_calls": 1,
+    "input_tokens": 1687,
+    "output_tokens": 106
   },
   {
     "id": "INC-021",
@@ -477,38 +477,38 @@
     "problems": [],
     "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 35.4,
+    "seconds": 34.5,
     "llm_calls": 1,
-    "input_tokens": 1986,
-    "output_tokens": 265
+    "input_tokens": 1781,
+    "output_tokens": 148
   },
   {
     "id": "INC-022",
     "expected": "redis_cache_cold_start",
-    "chosen": "high_api_latency",
+    "chosen": "redis_cache_cold_start",
     "candidates": [
       "redis_cache_cold_start",
       "db_connection_pool_exhausted",
       "high_api_latency",
       "rate_limit_429_spike",
-      "slow_database_queries"
+      "high_cpu_usage"
     ],
     "in_candidates": true,
-    "correct": false,
-    "confidence": "low",
+    "correct": true,
+    "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "4/4",
+    "grounded_evidence": "3/3",
     "attempts": 2,
-    "seconds": 72.5,
-    "llm_calls": 2,
-    "input_tokens": 3864,
-    "output_tokens": 550
+    "seconds": 86.0,
+    "llm_calls": 3,
+    "input_tokens": 5346,
+    "output_tokens": 500
   },
   {
     "id": "INC-023",
     "expected": "slow_database_queries",
-    "chosen": "high_api_latency",
+    "chosen": "slow_database_queries",
     "candidates": [
       "slow_database_queries",
       "db_connection_pool_exhausted",
@@ -517,21 +517,21 @@
       "database_replication_lag"
     ],
     "in_candidates": true,
-    "correct": false,
+    "correct": true,
     "confidence": "medium",
     "valid": true,
     "problems": [],
     "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 39.0,
-    "llm_calls": 2,
-    "input_tokens": 3835,
-    "output_tokens": 359
+    "seconds": 31.3,
+    "llm_calls": 1,
+    "input_tokens": 1724,
+    "output_tokens": 126
   },
   {
     "id": "INC-024",
     "expected": "ssl_certificate_expiry",
-    "chosen": "high_api_latency",
+    "chosen": "db_connection_pool_exhausted",
     "candidates": [
       "high_api_latency",
       "db_connection_pool_exhausted",
@@ -546,10 +546,10 @@
     "problems": [],
     "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 42.4,
+    "seconds": 39.3,
     "llm_calls": 2,
-    "input_tokens": 3878,
-    "output_tokens": 439
+    "input_tokens": 3474,
+    "output_tokens": 283
   },
   {
     "id": "INC-025",
@@ -569,19 +569,19 @@
     "problems": [],
     "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 35.1,
+    "seconds": 32.7,
     "llm_calls": 1,
-    "input_tokens": 2056,
-    "output_tokens": 218
+    "input_tokens": 1856,
+    "output_tokens": 126
   },
   {
     "id": "INC-026",
     "expected": "autoscaling_not_triggering",
-    "chosen": "high_api_latency",
+    "chosen": "slow_database_queries",
     "candidates": [
       "db_connection_pool_exhausted",
-      "high_api_latency",
       "memory_leak",
+      "high_api_latency",
       "high_cpu_usage",
       "slow_database_queries"
     ],
@@ -592,15 +592,15 @@
     "problems": [],
     "grounded_evidence": "2/2",
     "attempts": 2,
-    "seconds": 68.0,
-    "llm_calls": 2,
-    "input_tokens": 3900,
-    "output_tokens": 484
+    "seconds": 70.3,
+    "llm_calls": 3,
+    "input_tokens": 5332,
+    "output_tokens": 359
   },
   {
     "id": "INC-027",
     "expected": "config_change_regression",
-    "chosen": "high_api_latency",
+    "chosen": "slow_database_queries",
     "candidates": [
       "slow_database_queries",
       "db_connection_pool_exhausted",
@@ -613,12 +613,12 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 32.1,
+    "seconds": 31.1,
     "llm_calls": 1,
-    "input_tokens": 1769,
-    "output_tokens": 213
+    "input_tokens": 1601,
+    "output_tokens": 115
   },
   {
     "id": "INC-028",
@@ -633,15 +633,15 @@
     ],
     "in_candidates": false,
     "correct": false,
-    "confidence": "medium",
+    "confidence": "low",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "3/3",
-    "attempts": 1,
-    "seconds": 33.4,
-    "llm_calls": 1,
-    "input_tokens": 1982,
-    "output_tokens": 217
+    "grounded_evidence": "2/2",
+    "attempts": 2,
+    "seconds": 75.1,
+    "llm_calls": 4,
+    "input_tokens": 7268,
+    "output_tokens": 455
   },
   {
     "id": "INC-029",
@@ -659,12 +659,12 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "2/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 30.3,
+    "seconds": 32.8,
     "llm_calls": 1,
-    "input_tokens": 1866,
-    "output_tokens": 172
+    "input_tokens": 1687,
+    "output_tokens": 110
   },
   {
     "id": "INC-030",
@@ -682,11 +682,11 @@
     "confidence": "medium",
     "valid": true,
     "problems": [],
-    "grounded_evidence": "1/2",
+    "grounded_evidence": "3/3",
     "attempts": 1,
-    "seconds": 31.4,
+    "seconds": 32.2,
     "llm_calls": 1,
-    "input_tokens": 1854,
-    "output_tokens": 207
+    "input_tokens": 1666,
+    "output_tokens": 113
   }
 ]

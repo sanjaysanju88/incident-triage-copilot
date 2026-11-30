@@ -14,10 +14,10 @@
   "confidence": "low",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "2/2",
+  "grounded_evidence": "3/3",
   "attempts": 2,
-  "seconds": 63.2,
+  "seconds": 61.3,
   "llm_calls": 2,
-  "input_tokens": 4112,
-  "output_tokens": 402
+  "input_tokens": 3722,
+  "output_tokens": 280
 }

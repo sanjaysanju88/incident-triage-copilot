@@ -1,11 +1,11 @@
 {
   "id": "INC-026",
   "expected": "autoscaling_not_triggering",
-  "chosen": "high_api_latency",
+  "chosen": "slow_database_queries",
   "candidates": [
     "db_connection_pool_exhausted",
-    "high_api_latency",
     "memory_leak",
+    "high_api_latency",
     "high_cpu_usage",
     "slow_database_queries"
   ],
@@ -16,8 +16,8 @@
   "problems": [],
   "grounded_evidence": "2/2",
   "attempts": 2,
-  "seconds": 68.0,
-  "llm_calls": 2,
-  "input_tokens": 3900,
-  "output_tokens": 484
+  "seconds": 70.3,
+  "llm_calls": 3,
+  "input_tokens": 5332,
+  "output_tokens": 359
 }

@@ -1,7 +1,7 @@
 {
   "id": "INC-008",
   "expected": "dns_resolution_failure",
-  "chosen": "config_change_regression",
+  "chosen": "dns_resolution_failure",
   "candidates": [
     "dns_resolution_failure",
     "high_api_latency",
@@ -10,14 +10,14 @@
     "config_change_regression"
   ],
   "in_candidates": true,
-  "correct": false,
+  "correct": true,
   "confidence": "medium",
   "valid": true,
   "problems": [],
-  "grounded_evidence": "2/2",
+  "grounded_evidence": "3/3",
   "attempts": 1,
-  "seconds": 40.4,
-  "llm_calls": 2,
-  "input_tokens": 4183,
-  "output_tokens": 395
+  "seconds": 32.6,
+  "llm_calls": 1,
+  "input_tokens": 1891,
+  "output_tokens": 178
 }
