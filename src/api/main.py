@@ -49,15 +49,15 @@ def _check_id(incident_id: str) -> None:
         raise HTTPException(422, "incident id must look like INC-001")
 
 
-def create_app(llm=None, rewrite=None, db_path: Path = DB) -> FastAPI:
+def create_app(llm=None, rewrite=None, db_path: Path = DB, tools=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        tools = await load_tools(include_write=True)
+        loaded = tools if tools is not None else await load_tools(include_write=True)
         async with AsyncSqliteSaver.from_conn_string(str(db_path)) as saver:
             app.state.saver = saver
-            app.state.tools = {t.name: t for t in tools}
+            app.state.tools = {t.name: t for t in loaded}
             app.state.graph = build_graph(
-                tools, llm or default_llm(), approval=True, checkpointer=saver,
+                loaded, llm or default_llm(), approval=True, checkpointer=saver,
                 rewrite=rewrite if rewrite is not None else default_rewrite())
             yield
 

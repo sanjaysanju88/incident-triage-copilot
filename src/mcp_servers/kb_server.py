@@ -35,7 +35,7 @@ def list_runbooks() -> list[dict]:
     Use the name with get_runbook."""
     result = []
     for name in _runbook_names():
-        firsline = (RUNBOOK_DIR / f"{name}.md").read_text(encoding="utf-8").splitlines()[0]
+        first_line = (RUNBOOK_DIR / f"{name}.md").read_text(encoding="utf-8").splitlines()[0]
         result.append({"name": name, "title": first_line.lstrip("# ").strip()})
     return result
 

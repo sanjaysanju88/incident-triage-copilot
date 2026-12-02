@@ -10,6 +10,7 @@ Run directly (stdio transport):
     python -m src.mcp_servers.tickets_server
 """
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,7 +26,7 @@ except ModuleNotFoundError:  # mcp 2.x renamed FastMCP to MCPServer
 
 ROOT = Path(__file__).resolve().parents[2]
 INCIDENT_DIR = ROOT / "data" / "incidents"
-TICKET_FILE = ROOT / "data" / "tickets" / "tickets.json"
+TICKET_FILE = Path(os.getenv("TICKETS_FILE", ROOT / "data" / "tickets" / "tickets.json"))
 ID_PATTERN = re.compile(r"^INC-\d{3}$")
 
 mcp = _Server("tickets")
