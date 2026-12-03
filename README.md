@@ -1,3 +1,5 @@
+﻿![CI](https://github.com/sanjaysanju88/incident-triage-copilot/actions/workflows/ci.yml/badge.svg)
+
 ![CI](https://github.com/sanjaysanju88/incident-triage-copilot/actions/workflows/ci.yml/badge.svg)
 
 # Incident Triage Copilot
@@ -128,3 +130,6 @@ src/ui/            Streamlit review screen
 evals/             retrieval and workflow evals, saved results
 scripts/           data generation, results table, demos
 ```
+
+Run `uv run pytest tests` (33 tests, no Ollama needed). CI runs them on every push. The evals are not part of CI because they need Ollama and take about 20 minutes.
+
