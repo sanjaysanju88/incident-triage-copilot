@@ -1,5 +1,4 @@
-@'
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -16,6 +15,3 @@ jobs:
       - run: pip install uv
       - run: uv sync
       - run: uv run pytest tests -q
-'@ | Set-Content -Path .github\workflows\ci.yml -Encoding utf8
-git add .github
-git commit -m "Write CI workflow"
