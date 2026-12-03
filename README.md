@@ -1,3 +1,5 @@
+![CI](https://github.com/sanjaysanju88/incident-triage-copilot/actions/workflows/ci.yml/badge.svg)
+
 # Incident Triage Copilot
 
 A human-in-the-loop incident triage system built with LangGraph, three custom MCP servers, hybrid RAG
@@ -80,6 +82,8 @@ Everything is generated into [`docs/RESULTS.md`](docs/RESULTS.md) by `scripts/ma
 - The model's answer must name a real candidate runbook, compare at least two, and quote real log lines.
 - Step limits, a read-only tool set for investigation, and no evaluation labels exposed through tools.
 - Scripted-model tests cover the graph, the approval gate (including restart and resume), and the API.
+
+Run `uv run pytest tests` (33 tests, no Ollama needed). CI runs them on every push. The evals are not part of CI because they need Ollama and take about 20 minutes.
 
 ## Limitations
 
