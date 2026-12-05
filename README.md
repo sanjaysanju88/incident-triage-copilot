@@ -1,7 +1,5 @@
 ﻿![CI](https://github.com/sanjaysanju88/incident-triage-copilot/actions/workflows/ci.yml/badge.svg)
 
-![CI](https://github.com/sanjaysanju88/incident-triage-copilot/actions/workflows/ci.yml/badge.svg)
-
 # Incident Triage Copilot
 
 A human-in-the-loop incident triage system built with LangGraph, three custom MCP servers, hybrid RAG
