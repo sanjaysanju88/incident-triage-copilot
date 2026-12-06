@@ -1,7 +1,8 @@
 """End-to-end eval: run the LangGraph workflow on every incident and score it.
 
 Run from the project root (venv active, Ollama running):
-    python -m evals.run_graph_eval              # all 30 incidents, past incidents visible
+    python -m evals.run_graph_eval              # all 30 dev incidents, past incidents visible
+    python -m evals.run_graph_eval heldout      # unseen held-out split (data/incidents_heldout)
     python -m evals.run_graph_eval nopast       # hide past incidents (no sibling leak)
     python -m evals.run_graph_eval 5            # only the first 5 incidents (quick check)
 
@@ -19,8 +20,6 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
-
-INCIDENT_FILES = sorted((ROOT / "data" / "incidents").glob("incident_*.json"))
 
 
 class CountingLLM:
@@ -103,20 +102,29 @@ async def main(args: list[str]) -> None:
     from src.rag.query_rewrite import rewrite_query
 
     use_past = "nopast" not in args
+    heldout = "heldout" in args
     limit = next((int(a) for a in args if a.isdigit()), None)
     fresh = "fresh" in args
+    HELDOUT_IDS = {"INC-003", "INC-005", "INC-007", "INC-009", "INC-011",
+                   "INC-013", "INC-015", "INC-018", "INC-022", "INC-027"}
+    inc_dir = ROOT / "data" / "incidents"
+    all_files = sorted(inc_dir.glob("incident_*.json"))
+    incident_files = [f for f in all_files
+                      if json.loads(f.read_text(encoding="utf-8"))["id"] in HELDOUT_IDS] \
+        if heldout else all_files
     model = os.getenv("OLLAMA_MODEL", "qwen3:4b")
-    run_name = model.replace(":", "-") + ("" if use_past else "_nopast")
+    run_name = model.replace(":", "-") + ("" if use_past else "_nopast") + ("_heldout" if heldout else "")
     run_dir = ROOT / "evals" / "results" / f"graph_{run_name}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
     kwargs = {"reasoning": False} if "qwen3" in model else {}
     llm = ChatOllama(model=model, temperature=0, num_ctx=8192, **kwargs)
     tools = await load_tools()
-    print(f"Model: {model} | past incidents visible: {use_past} | results: {run_dir.relative_to(ROOT)}")
+    split = "held-out" if heldout else "dev"
+    print(f"Model: {model} | split: {split} | past incidents visible: {use_past} | results: {run_dir.relative_to(ROOT)}")
 
     rows = []
-    for path in INCIDENT_FILES[:limit]:
+    for path in incident_files[:limit]:
         inc = json.loads(path.read_text(encoding="utf-8"))
         out = run_dir / f"{inc['id']}.json"
         if out.exists() and not fresh:

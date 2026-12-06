@@ -1,0 +1,136 @@
+{
+  "n": 10,
+  "split": "heldout",
+  "styles": {
+    "full": {
+      "hit_rate": {
+        "vector": {
+          "hit@1": 0.0,
+          "hit@3": 0.3,
+          "hit@5": 0.3
+        },
+        "bm25": {
+          "hit@1": 0.0,
+          "hit@3": 0.1,
+          "hit@5": 0.1
+        },
+        "hybrid": {
+          "hit@1": 0.0,
+          "hit@3": 0.2,
+          "hit@5": 0.3
+        }
+      },
+      "mrr": {
+        "vector": 0.166,
+        "bm25": 0.1408,
+        "hybrid": 0.1608
+      },
+      "hybrid_misses": [
+        "INC-003 expected database_deadlocks, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
+        "INC-007 expected disk_space_full, got ['high_api_latency', 'third_party_api_outage', 'config_change_regression']",
+        "INC-009 expected expired_api_credentials, got ['high_api_latency', 'config_change_regression', 'db_connection_pool_exhausted']",
+        "INC-011 expected file_descriptor_exhaustion, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']",
+        "INC-013 expected high_cpu_usage, got ['high_api_latency', 'db_connection_pool_exhausted', 'log_pipeline_delay']",
+        "INC-015 expected log_pipeline_delay, got ['high_api_latency', 'config_change_regression', 'rate_limit_429_spike']",
+        "INC-018 expected network_packet_loss, got ['high_api_latency', 'high_cpu_usage', 'config_change_regression']",
+        "INC-022 expected redis_cache_cold_start, got ['high_api_latency', 'config_change_regression', 'high_cpu_usage']"
+      ]
+    },
+    "symptom": {
+      "hit_rate": {
+        "vector": {
+          "hit@1": 0.0,
+          "hit@3": 0.2,
+          "hit@5": 0.2
+        },
+        "bm25": {
+          "hit@1": 0.2,
+          "hit@3": 0.2,
+          "hit@5": 0.4
+        },
+        "hybrid": {
+          "hit@1": 0.1,
+          "hit@3": 0.2,
+          "hit@5": 0.2
+        }
+      },
+      "mrr": {
+        "vector": 0.1101,
+        "bm25": 0.2682,
+        "hybrid": 0.2057
+      },
+      "hybrid_misses": [
+        "INC-003 expected database_deadlocks, got ['expired_api_credentials', 'high_api_latency', 'slow_database_queries']",
+        "INC-005 expected db_connection_pool_exhausted, got ['high_api_latency', 'database_replication_lag', 'database_deadlocks']",
+        "INC-007 expected disk_space_full, got ['third_party_api_outage', 'high_api_latency', 'high_cpu_usage']",
+        "INC-009 expected expired_api_credentials, got ['high_api_latency', 'slow_database_queries', 'database_replication_lag']",
+        "INC-011 expected file_descriptor_exhaustion, got ['high_api_latency', 'high_cpu_usage', 'slow_database_queries']",
+        "INC-018 expected network_packet_loss, got ['high_cpu_usage', 'high_api_latency', 'database_deadlocks']",
+        "INC-022 expected redis_cache_cold_start, got ['slow_database_queries', 'rate_limit_429_spike', 'high_cpu_usage']",
+        "INC-027 expected config_change_regression, got ['failed_deployment', 'slow_database_queries', 'high_cpu_usage']"
+      ]
+    },
+    "symptom+logs": {
+      "hit_rate": {
+        "vector": {
+          "hit@1": 0.2,
+          "hit@3": 0.5,
+          "hit@5": 0.6
+        },
+        "bm25": {
+          "hit@1": 0.2,
+          "hit@3": 0.7,
+          "hit@5": 0.7
+        },
+        "hybrid": {
+          "hit@1": 0.4,
+          "hit@3": 0.5,
+          "hit@5": 0.7
+        }
+      },
+      "mrr": {
+        "vector": 0.3778,
+        "bm25": 0.4553,
+        "hybrid": 0.52
+      },
+      "hybrid_misses": [
+        "INC-003 expected database_deadlocks, got ['slow_database_queries', 'expired_api_credentials', 'high_api_latency']",
+        "INC-007 expected disk_space_full, got ['database_replication_lag', 'slow_database_queries', 'db_connection_pool_exhausted']",
+        "INC-015 expected log_pipeline_delay, got ['high_cpu_usage', 'high_api_latency', 'db_connection_pool_exhausted']",
+        "INC-018 expected network_packet_loss, got ['high_api_latency', 'db_connection_pool_exhausted', 'high_cpu_usage']",
+        "INC-027 expected config_change_regression, got ['slow_database_queries', 'high_api_latency', 'db_connection_pool_exhausted']"
+      ]
+    },
+    "symptom+logs+rewrite": {
+      "hit_rate": {
+        "vector": {
+          "hit@1": 0.1,
+          "hit@3": 0.4,
+          "hit@5": 0.7
+        },
+        "bm25": {
+          "hit@1": 0.2,
+          "hit@3": 0.3,
+          "hit@5": 0.5
+        },
+        "hybrid": {
+          "hit@1": 0.3,
+          "hit@3": 0.5,
+          "hit@5": 0.5
+        }
+      },
+      "mrr": {
+        "vector": 0.3208,
+        "bm25": 0.3061,
+        "hybrid": 0.4233
+      },
+      "hybrid_misses": [
+        "INC-007 expected disk_space_full, got ['db_connection_pool_exhausted', 'database_replication_lag', 'high_api_latency']",
+        "INC-013 expected high_cpu_usage, got ['slow_database_queries', 'db_connection_pool_exhausted', 'high_api_latency']",
+        "INC-015 expected log_pipeline_delay, got ['db_connection_pool_exhausted', 'slow_database_queries', 'high_api_latency']",
+        "INC-018 expected network_packet_loss, got ['db_connection_pool_exhausted', 'high_api_latency', 'database_deadlocks']",
+        "INC-027 expected config_change_regression, got ['db_connection_pool_exhausted', 'high_api_latency', 'database_deadlocks']"
+      ]
+    }
+  }
+}
