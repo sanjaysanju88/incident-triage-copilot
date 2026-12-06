@@ -20,12 +20,16 @@ def retrieval_section(path: Path, title: str) -> list[str]:
     if not path.exists():
         return []
     report = json.loads(path.read_text(encoding="utf-8"))
+    has_mrr = any("mrr" in data for data in report["styles"].values())
+    header = "| query | mode | hit@1 | hit@3 | hit@5 |" + (" MRR |" if has_mrr else "")
+    sep = "|---|---|---|---|---|" + ("---|" if has_mrr else "")
     lines = [f"### {title}", "",
              f"{report['n']} incidents. Source: `{path.relative_to(ROOT).as_posix()}`", "",
-             "| query | mode | hit@1 | hit@3 | hit@5 |", "|---|---|---|---|---|"]
+             header, sep]
     for style, data in report["styles"].items():
         for mode, rates in data["hit_rate"].items():
-            lines.append(f"| {style} | {mode} | {rates['hit@1']:.0%} | {rates['hit@3']:.0%} | {rates['hit@5']:.0%} |")
+            mrr_col = f" {data['mrr'][mode]:.3f} |" if has_mrr and "mrr" in data else ""
+            lines.append(f"| {style} | {mode} | {rates['hit@1']:.0%} | {rates['hit@3']:.0%} | {rates['hit@5']:.0%} |{mrr_col}")
     return lines + [""]
 
 
@@ -43,7 +47,7 @@ def graph_section() -> list[str]:
         rows = json.loads(f.read_text(encoding="utf-8"))
         n = len(rows)
         name = f.name.removeprefix("graph_").removesuffix("_summary.json")
-        label = name.replace("_nopast", " (past incidents hidden)")
+        label = name.replace("_nopast", " (past incidents hidden)").replace("_heldout", " [held-out]")
         date = datetime.fromtimestamp(f.stat().st_mtime).strftime("%Y-%m-%d")
         lines.append(
             f"| {label} | {n} | {pct(sum(r['valid'] for r in rows), n)} "
@@ -68,7 +72,8 @@ def main() -> None:
              "Do not edit by hand. Data is synthetic (25 runbooks, 30 incidents), so treat all numbers "
              "as a rough baseline. One incident is worth 3.3 percentage points.", ""]
     parts += retrieval_section(ROOT / "notes" / "retrieval_before.json", "Retrieval, before the BM25 query de-duplication")
-    parts += retrieval_section(RES / "retrieval_report.json", "Retrieval, current")
+    parts += retrieval_section(RES / "retrieval_report.json", "Retrieval, current (dev set)")
+    parts += retrieval_section(RES / "retrieval_heldout_report.json", "Retrieval, held-out unseen split")
     parts += graph_section()
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("\n".join(parts), encoding="utf-8")
