@@ -50,6 +50,7 @@ async def run_one(tools, llm, rewrite, use_past, inc: dict) -> dict:
         "candidates": final["candidates"],
         "in_candidates": inc["expected_runbook"] in final["candidates"],
         "correct": a["chosen_runbook"] == inc["expected_runbook"],
+        "declined": a.get("declined", False),
         "confidence": a["confidence"], "valid": a["valid"], "problems": a["problems"],
         "grounded_evidence": a["grounded_evidence"], "attempts": final["attempts"],
         "seconds": round(seconds, 1), "llm_calls": counting.calls,
@@ -69,6 +70,12 @@ def summarize(rows: list[dict], title: str) -> None:
     print(f"accuracy (top-1)       {pct(sum(r['correct'] for r in rows), n)}")
     shown = [r for r in rows if r["in_candidates"]]
     print(f"accuracy when shown    {pct(sum(r['correct'] for r in shown), len(shown))}   (reasoning quality alone)")
+    declined = [r for r in rows if r.get("declined")]
+    if declined:
+        good_declines = sum(not r["in_candidates"] for r in declined)
+        bad_declines = sum(r["in_candidates"] for r in declined)
+        print(f"declined (said NONE)   {len(declined)}/{n}   "
+              f"({good_declines} honest - right answer wasn't shown, {bad_declines} gave up despite it being shown)")
     first = sum(r["candidates"][0] == r["expected"] for r in rows)
     top3 = sum(r["expected"] in r["candidates"][:3] for r in rows)
     print(f"baseline: first retrieved runbook  {pct(first, n)}   (no model at all)")
@@ -90,15 +97,21 @@ def summarize(rows: list[dict], title: str) -> None:
               f"{pct(sum(r['correct'] for r in clean), len(clean))}")
     print("\nWrong answers:")
     for r in rows:
-        if not r["correct"]:
+        if not r["correct"] and not r.get("declined"):
             where = "reasoning" if r["in_candidates"] else "retrieval"
             print(f"  {r['id']} expected {r['expected']}, chose {r['chosen']} "
                   f"({r['confidence']}, {where} failure)")
+    if any(r.get("declined") for r in rows):
+        print("\nDeclined (said NONE):")
+        for r in rows:
+            if r.get("declined"):
+                tag = "right answer WAS shown - gave up" if r["in_candidates"] else "right answer wasn't shown - honest decline"
+                print(f"  {r['id']} expected {r['expected']} ({tag})")
 
 
 async def main(args: list[str]) -> None:
-    from langchain_ollama import ChatOllama
     from src.agents.mcp_tools import load_tools
+    from src.rag.providers import get_chat_model, llm_provider
     from src.rag.query_rewrite import rewrite_query
 
     use_past = "nopast" not in args
@@ -112,13 +125,14 @@ async def main(args: list[str]) -> None:
     incident_files = [f for f in all_files
                       if json.loads(f.read_text(encoding="utf-8"))["id"] in HELDOUT_IDS] \
         if heldout else all_files
-    model = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+    provider = llm_provider()
+    model = (os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if provider == "gemini"
+             else os.getenv("OLLAMA_MODEL", "llama3.2"))
     run_name = model.replace(":", "-") + ("" if use_past else "_nopast") + ("_heldout" if heldout else "")
     run_dir = ROOT / "evals" / "results" / f"graph_{run_name}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    kwargs = {"reasoning": False} if "qwen3" in model else {}
-    llm = ChatOllama(model=model, temperature=0, num_ctx=8192, **kwargs)
+    llm = get_chat_model(num_ctx=8192)
     tools = await load_tools()
     split = "held-out" if heldout else "dev"
     print(f"Model: {model} | split: {split} | past incidents visible: {use_past} | results: {run_dir.relative_to(ROOT)}")

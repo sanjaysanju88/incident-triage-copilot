@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+      args:
+        INSTALL_CLOUD: ${INSTALL_CLOUD:-false}
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      EMBED_PROVIDER: ${EMBED_PROVIDER:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      DATABASE_URL: ${DATABASE_URL:-}
+      CHECKPOINTS_DB: /app/state/checkpoints.sqlite
+      TICKETS_FILE: /app/state/tickets.json
+      CHROMA_DIR: /app/data/chroma_db
+      REWRITE_CACHE_FILE: /app/state/rewrite_cache.json
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - app_state:/app/state
+      - chroma_data:/app/data/chroma_db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  app_state:
+  chroma_data:

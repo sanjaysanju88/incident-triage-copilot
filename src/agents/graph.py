@@ -28,14 +28,21 @@ def _texts(result) -> list[str]:
     return [b.get("text", "") if isinstance(b, dict) else str(b) for b in result]
 
 
+def _parse_json(text: str):
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Expected JSON from MCP tool, got: {text[:300]!r}") from exc
+
+
 def _one(result) -> dict:
-    return json.loads(_texts(result)[0])
+    return _parse_json(_texts(result)[0])
 
 
 def _items(result) -> list[dict]:
     out = []
     for text in _texts(result):
-        data = json.loads(text)
+        data = _parse_json(text)
         out.extend(data if isinstance(data, list) else [data])
     return out
 
@@ -90,9 +97,13 @@ def check_answer(text: str, names: list[str], logs: list[str],
         return None, [f"missing lines: {', '.join(missing)}"]
 
     problems = []
-    runbook = got["RUNBOOK"].strip().strip("`'\" ").split()[0] if got["RUNBOOK"].strip() else ""
-    if runbook not in names:
-        problems.append(f"RUNBOOK must be exactly one of {names}")
+    runbook_raw = got["RUNBOOK"].strip().strip("`'\" ")
+    first_token = runbook_raw.split()[0].strip(".,:;`'\"") if runbook_raw else ""
+    is_none = (first_token.upper() == "NONE"
+               or runbook_raw.strip(".").upper() in ("NONE", "NONE OF THE ABOVE", "NONE OF THESE", "NONE MATCH"))
+    runbook = "NONE" if is_none else first_token
+    if not is_none and runbook not in names:
+        problems.append(f"RUNBOOK must be exactly one of {names}, or NONE if nothing fits")
     if sum(n in got["COMPARISON"] for n in names) < 2:
         problems.append("COMPARISON must name at least two candidate runbooks")
 
@@ -102,18 +113,24 @@ def check_answer(text: str, names: list[str], logs: list[str],
     if not grounded:
         problems.append("EVIDENCE must be log lines copied exactly from the LOG LINES section")
 
+    if is_none:
+        fix = ["No candidate runbook matched the evidence well enough. Escalate to manual triage."]
+    else:
+        fix = _fix_steps(runbooks.get(runbook, "")) or ["See the runbook's Fix section"]
+
     confidence = got["CONFIDENCE"].strip().lower().rstrip(".").split()[0]
     try:
         analysis = Analysis(
             comparison=got["COMPARISON"], chosen_runbook=runbook,
             root_cause_hypothesis=got["ROOT CAUSE"], evidence=evidence or ["none"],
-            proposed_fix=_fix_steps(runbooks.get(runbook, "")) or ["See the runbook's Fix section"],
+            proposed_fix=fix,
             confidence=confidence if confidence in ("low", "medium", "high") else "low")
     except ValidationError as e:
         return None, problems + [f"invalid fields: {e.error_count()} errors"]
 
     data = analysis.model_dump()
     data["grounded_evidence"] = f"{len(grounded)}/{len(evidence)}"
+    data["declined"] = is_none
     return data, problems
 
 
@@ -161,7 +178,7 @@ def build_graph(tools: list, llm, rewrite=None, use_past=True, approval=False, c
                 if rank < len(r) and r[rank] not in names:
                     names.append(r[rank])
         names = names[:N_CANDIDATES]
-        if previous and previous["chosen_runbook"] not in names:
+        if previous and previous["chosen_runbook"] != "NONE" and previous["chosen_runbook"] not in names:
             names.append(previous["chosen_runbook"])  # never drop the earlier favourite
         runbooks = {n: _texts(await call("get_runbook", runbook_name=n))[0] for n in names}
 
@@ -189,7 +206,7 @@ SIMILAR PAST INCIDENTS (hints only, may be unrelated):
 
 Answer with exactly these five lines and nothing else:
 COMPARISON: two sentences naming at least two candidate runbooks and saying which fits the log lines better
-RUNBOOK: the one chosen runbook name
+RUNBOOK: the one chosen runbook name, or exactly the word NONE if none of the candidates fit
 ROOT CAUSE: one or two sentences based on the log lines
 EVIDENCE: log lines copied exactly from above, separated by " | "
 CONFIDENCE: low, medium or high
@@ -199,7 +216,9 @@ Rules:
   so decide from the log lines.
 - Write real content on every line. Never write instructions or placeholders.
 - confidence is "high" only if specific log lines match the chosen runbook's symptoms or causes
-  and no other candidate fits as well. If two candidates both fit, use "low" or "medium"."""
+  and no other candidate fits as well. If two candidates both fit, use "low" or "medium".
+- If none of the 5 candidates genuinely matches the evidence, do not force a guess: answer
+  RUNBOOK: NONE instead. You must still quote the EVIDENCE that rules out the candidates."""
 
         data, problems, feedback = None, ["no attempt"], ""
         for _ in range(2):                           # one re-ask with specific feedback
@@ -213,7 +232,7 @@ Rules:
         if data is None:                             # model never produced a usable answer
             data = {"comparison": "", "chosen_runbook": names[0], "root_cause_hypothesis": "",
                     "evidence": [], "proposed_fix": [], "confidence": "low",
-                    "grounded_evidence": "0/0"}
+                    "grounded_evidence": "0/0", "declined": False}
         data["valid"] = not problems
         data["problems"] = problems
         if problems:

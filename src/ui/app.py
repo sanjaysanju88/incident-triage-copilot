@@ -29,10 +29,15 @@ def api(method: str, path: str, **kwargs):
 def show_review(iid: str, info: dict) -> None:
     a, candidates, draft = info["analysis"], info["candidates"], info["ticket_draft"]
 
-    if a["confidence"] == "low" or not a["valid"]:
+    if a.get("declined"):
+        st.error("The model judged that **none of the 5 candidate runbooks** fit the evidence well "
+                 "enough, rather than forcing a guess. Keep the default to file a manual triage "
+                 "escalation ticket, or pick a runbook below to override.")
+    elif a["confidence"] == "low" or not a["valid"]:
         st.warning("The model is unsure or its answer failed validation. Check the evidence "
                    "and consider choosing a different runbook before approving.")
-    st.markdown(f"**Model suggestion:** `{a['runbook']}` &nbsp; confidence: **{a['confidence']}** "
+    suggestion = "NONE (declined)" if a.get("declined") else f"`{a['runbook']}`"
+    st.markdown(f"**Model suggestion:** {suggestion} &nbsp; confidence: **{a['confidence']}** "
                 f"&nbsp; answer valid: **{a['valid']}** &nbsp; grounded evidence: **{a['grounded_evidence']}**")
     st.markdown("**Root cause hypothesis**")
     st.write(a["root_cause"])
@@ -47,7 +52,11 @@ def show_review(iid: str, info: dict) -> None:
     st.divider()
     names = list(candidates)  # retrieval order, best first
 
+    options = names if a["runbook"] in names else [a["runbook"]] + names
+
     def label(name: str) -> str:
+        if name not in names:
+            return "Escalate to manual triage (no runbook matched)" if name == "NONE" else name
         tags = []
         if name == names[0]:
             tags.append("top retrieval")
@@ -55,10 +64,13 @@ def show_review(iid: str, info: dict) -> None:
             tags.append("model's pick")
         return name + (f"  ({', '.join(tags)})" if tags else "")
 
-    runbook = st.selectbox("Runbook to file the ticket against", names,
-                           index=names.index(a["runbook"]), format_func=label, key=f"runbook_{iid}")
+    runbook = st.selectbox("Runbook to file the ticket against", options,
+                           index=options.index(a["runbook"]), format_func=label, key=f"runbook_{iid}")
+    if a.get("declined"):
+        st.caption("The model declined to pick a candidate; this dropdown lets you override that "
+                   "and file against a specific runbook instead of escalating.")
     st.markdown("**Fix steps** (copied from the runbook file, not written by the model)")
-    for step in candidates[runbook]:
+    for step in candidates.get(runbook, ["No candidate runbook matched the evidence well enough. Escalate to manual triage."]):
         st.markdown(f"- {step}")
     title = st.text_input("Ticket title", value=draft["title"], key=f"title_{iid}")
 
@@ -111,7 +123,10 @@ if info["status"] == "new":
 elif info["status"] == "awaiting_approval":
     show_review(iid, info)
 else:
-    show_outcome(info)
+    if info["status"] == "unknown":
+        st.warning("This incident has an incomplete run. Reset it to investigate again.")
+    else:
+        show_outcome(info)
     if st.button("Reset this incident (tickets are kept)"):
         api("DELETE", f"/incidents/{iid}")
         st.rerun()

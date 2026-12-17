@@ -18,9 +18,10 @@ from pydantic import BaseModel
 
 from src.agents.graph import _fix_steps, _items, build_graph
 from src.agents.mcp_tools import load_tools
+from src.rag.providers import get_chat_model
 
 ROOT = Path(__file__).resolve().parents[2]
-DB = ROOT / "data" / "checkpoints.sqlite"
+DB = Path(os.getenv("CHECKPOINTS_DB", ROOT / "data" / "checkpoints.sqlite"))
 ID_PATTERN = re.compile(r"^INC-\d{3}$")
 
 
@@ -31,12 +32,7 @@ class Decision(BaseModel):
 
 
 def default_llm():
-    from dotenv import load_dotenv
-    from langchain_ollama import ChatOllama
-    load_dotenv(ROOT / ".env")
-    model = os.getenv("OLLAMA_MODEL", "llama3.2")
-    kwargs = {"reasoning": False} if "qwen3" in model else {}
-    return ChatOllama(model=model, temperature=0, num_ctx=8192, num_predict=800, **kwargs)
+    return get_chat_model(num_ctx=8192, num_predict=800)
 
 
 def default_rewrite():
@@ -49,11 +45,29 @@ def _check_id(incident_id: str) -> None:
         raise HTTPException(422, "incident id must look like INC-001")
 
 
+@asynccontextmanager
+async def _open_saver(db_path: Path):
+    database_url = os.getenv("DATABASE_URL") if db_path == DB else None
+    if database_url:
+        try:
+            from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+        except ImportError as exc:
+            raise RuntimeError("Install cloud extras to use Postgres: uv sync --extra cloud") from exc
+        async with AsyncPostgresSaver.from_conn_string(database_url) as saver:
+            await saver.setup()
+            yield saver
+        return
+
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    async with AsyncSqliteSaver.from_conn_string(str(db_path)) as saver:
+        yield saver
+
+
 def create_app(llm=None, rewrite=None, db_path: Path = DB, tools=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         loaded = tools if tools is not None else await load_tools(include_write=True)
-        async with AsyncSqliteSaver.from_conn_string(str(db_path)) as saver:
+        async with _open_saver(db_path) as saver:
             app.state.saver = saver
             app.state.tools = {t.name: t for t in loaded}
             app.state.graph = build_graph(
@@ -68,7 +82,7 @@ def create_app(llm=None, rewrite=None, db_path: Path = DB, tools=None) -> FastAP
         values = snap.values or {}
         if not values:
             status = "new"
-        elif snap.next:
+        elif snap.next and "approval_gate" in snap.next and values.get("analysis") and values.get("ticket_draft"):
             status = "awaiting_approval"
         elif values.get("outcome"):
             status = "done"
@@ -84,7 +98,7 @@ def create_app(llm=None, rewrite=None, db_path: Path = DB, tools=None) -> FastAP
                 "runbook": a["chosen_runbook"], "confidence": a["confidence"], "valid": a["valid"],
                 "problems": a["problems"], "root_cause": a["root_cause_hypothesis"],
                 "comparison": a["comparison"], "evidence": a["evidence"],
-                "grounded_evidence": a["grounded_evidence"]}
+                "grounded_evidence": a["grounded_evidence"], "declined": a.get("declined", False)}
             # candidates in retrieval order, each with its fix steps (copied from the runbook file)
             out["candidates"] = {n: _fix_steps(t) for n, t in values.get("runbooks", {}).items()}
         if values.get("ticket_draft"):
@@ -122,6 +136,7 @@ def create_app(llm=None, rewrite=None, db_path: Path = DB, tools=None) -> FastAP
                 {"incident_id": incident_id, "attempts": 0},
                 {"configurable": {"thread_id": incident_id}, "recursion_limit": 40})
         except Exception as e:
+            await app.state.saver.adelete_thread(incident_id)
             raise HTTPException(502, f"investigation failed: {type(e).__name__}: {str(e)[:200]}")
         return await view(incident_id)
 
