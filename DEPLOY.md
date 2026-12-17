@@ -47,7 +47,7 @@ Azure free VMs (1 GB RAM) cannot run Ollama, and AKS worker nodes are not free a
      --image ghcr.io/<your-github-user>/agentic-ops-api:latest `
      --target-port 8000 --ingress internal --min-replicas 0 --max-replicas 1 `
      --secrets google-key="<GOOGLE_API_KEY>" db-url="<DATABASE_URL>" `
-     --env-vars LLM_PROVIDER=gemini GEMINI_MODEL=gemini-2.5-flash `
+     --env-vars LLM_PROVIDER=gemini GEMINI_MODEL=gemini-3.5-flash-lite `
                 GOOGLE_API_KEY=secretref:google-key DATABASE_URL=secretref:db-url
 
    az containerapp create -n ui -g agentic-ops-rg --environment agentic-ops-env `
