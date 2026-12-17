@@ -40,8 +40,7 @@ def list_open_alerts() -> list[dict]:
     alerts = []
     for path in sorted(INCIDENT_DIR.glob("incident_*.json")):
         inc = json.loads(path.read_text(encoding="utf-8"))
-        alerts.append({"incident_id": inc["id"], "service": inc["service"],
-                       "severity": inc["severity"], "alert_text": inc["alert_text"]})
+        alerts.append({"incident_id": inc["id"], "service": inc["service"], "severity": inc["severity"], "alert_text": inc["alert_text"]})
     return alerts
 
 

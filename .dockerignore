@@ -1,0 +1,13 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.env
+data/chroma_db/
+data/tickets/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+evals/results/
+.pytest_cache/

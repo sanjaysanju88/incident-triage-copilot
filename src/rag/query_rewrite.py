@@ -5,13 +5,13 @@ import re
 from pathlib import Path
 
 from dotenv import load_dotenv
-from langchain_ollama import ChatOllama
+
+from src.rag.providers import get_chat_model
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
-MODEL = os.getenv("OLLAMA_MODEL", "qwen3:4b")
-CACHE = ROOT / "evals" / "results" / "rewrite_cache.json"
+CACHE = Path(os.getenv("REWRITE_CACHE_FILE", ROOT / "evals" / "results" / "rewrite_cache.json"))
 RUNBOOK_DIR = ROOT / "data" / "runbooks"
 
 
@@ -29,8 +29,7 @@ def rewrite_query(text: str) -> str:
     if text in cache:
         return cache[text]
 
-    kwargs = {"reasoning": False} if "qwen3" in MODEL else {}
-    llm = ChatOllama(model=MODEL, temperature=0, num_ctx=4096, **kwargs)
+    llm = get_chat_model(num_ctx=4096)
     titles = "\n".join(f"- {t}" for t in _titles())
     prompt = f"""You are an on-call engineer triaging an incident.
 
@@ -52,7 +51,10 @@ DETAILS: <2 sentences>"""
     out = re.sub(r"<think>.*?</think>", "", out, flags=re.DOTALL).strip()
 
     cache[text] = out
-    CACHE.parent.mkdir(parents=True, exist_ok=True)
-    CACHE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+    try:
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+    except OSError:
+        pass
     print(".", end="", flush=True)
     return out

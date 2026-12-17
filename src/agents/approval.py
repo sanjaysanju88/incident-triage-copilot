@@ -27,9 +27,17 @@ def add_approval(g, call, items):
 
     async def plan_ticket(state) -> dict:
         a, iid = state["analysis"], state["incident_id"]
-        draft = {"incident_id": iid,
-                 "title": f"{iid}: {state['alert']['title']} (suspected: {a['chosen_runbook']})"[:120],
-                 "description": _describe(a, a["chosen_runbook"], a["proposed_fix"]),
+        if a.get("declined") or a["chosen_runbook"] == "NONE":
+            title = f"{iid}: {state['alert']['title']} (NEEDS MANUAL TRIAGE - no runbook matched)"
+            description = _describe(
+                a, "NONE", a["proposed_fix"],
+                note="The model considered the candidate runbooks below and judged that none of them "
+                     "matched the evidence well enough, rather than forcing a guess. "
+                     f"Candidates considered: {', '.join(state['candidates'])}.")
+        else:
+            title = f"{iid}: {state['alert']['title']} (suspected: {a['chosen_runbook']})"
+            description = _describe(a, a["chosen_runbook"], a["proposed_fix"])
+        draft = {"incident_id": iid, "title": title[:120], "description": description,
                  "severity": state["alert"]["severity"]}
         return {"ticket_draft": draft, "trace": _trace(state, "plan_ticket: draft ready")}
 

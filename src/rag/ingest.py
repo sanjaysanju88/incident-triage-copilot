@@ -12,15 +12,19 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_ollama import OllamaEmbeddings
+
+from src.rag.providers import embed_provider, get_embeddings
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
 RUNBOOK_DIR = ROOT / "data" / "runbooks"
-CHROMA_DIR = ROOT / "data" / "chroma_db"
-EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
-COLLECTION = "runbooks"
+CHROMA_DIR = Path(os.getenv("CHROMA_DIR", ROOT / "data" / "chroma_db"))
+
+
+def collection_name() -> str:
+    provider = embed_provider()
+    return "runbooks" if provider == "ollama" else f"runbooks_{provider}"
 
 
 def load_chunks() -> list[Document]:
@@ -43,11 +47,19 @@ def load_chunks() -> list[Document]:
 
 
 def get_vectorstore() -> Chroma:
+    CHROMA_DIR.mkdir(parents=True, exist_ok=True)
     return Chroma(
-        collection_name=COLLECTION,
-        embedding_function=OllamaEmbeddings(model=EMBED_MODEL),
+        collection_name=collection_name(),
+        embedding_function=get_embeddings(),
         persist_directory=str(CHROMA_DIR),
     )
+
+
+def ensure_indexed() -> Chroma:
+    vs = get_vectorstore()
+    if not vs.get(limit=1)["ids"]:
+        ingest()
+    return vs
 
 
 def ingest() -> int:

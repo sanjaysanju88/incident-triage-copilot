@@ -109,3 +109,10 @@ class ScriptedLLM:
         reply = self.replies[min(self.calls, len(self.replies) - 1)]
         self.calls += 1
         return SimpleNamespace(content=reply)
+
+def decline_answer(evidence=None, comparison=None, confidence="medium"):
+    """A model answer that declines to pick any candidate."""
+    evidence = evidence or [CAUSE_LOGS[0]]
+    comparison = comparison or "memory_leak and oom_killed_container both look close but neither fits."
+    return (f"COMPARISON: {comparison}\nRUNBOOK: NONE\nROOT CAUSE: The evidence does not clearly match "
+            f"any of the five candidates.\nEVIDENCE: {' | '.join(evidence)}\nCONFIDENCE: {confidence}")

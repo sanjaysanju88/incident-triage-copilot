@@ -1,7 +1,7 @@
-import asyncio
+﻿import asyncio
 
 from src.agents.graph import _fix_steps, build_graph, check_answer
-from tests.fakes import CAUSE_LOGS, LOG_LINES, RUNBOOKS, ScriptedLLM, answer, make_tools
+from tests.fakes import CAUSE_LOGS, LOG_LINES, RUNBOOKS, ScriptedLLM, answer, decline_answer, make_tools
 
 NAMES = ["memory_leak", "oom_killed_container", "high_api_latency"]
 
@@ -83,3 +83,45 @@ def test_unusable_answers_end_as_invalid_and_low():
 def test_past_incidents_can_be_hidden():
     state, calls = run_graph(ScriptedLLM(answer()), use_past=False, past_enabled=False)
     assert state["past_incidents"] == [] and "search_past_incidents" not in calls
+
+
+def test_model_can_decline_when_nothing_fits():
+    data, problems = check_answer(decline_answer(), NAMES, LOG_LINES, RUNBOOKS)
+    assert problems == []
+    assert data["chosen_runbook"] == "NONE"
+    assert data["declined"] is True
+    assert "escalate" in " ".join(data["proposed_fix"]).lower()
+
+
+def test_decline_still_requires_grounded_evidence():
+    text = decline_answer(evidence=["Specific log lines that support the hypothesis"])
+    _, problems = check_answer(text, NAMES, LOG_LINES, RUNBOOKS)
+    assert any("EVIDENCE" in p for p in problems)
+
+
+def test_decline_still_requires_naming_two_candidates():
+    text = decline_answer(comparison="Nothing fits, I decline.")
+    _, problems = check_answer(text, NAMES, LOG_LINES, RUNBOOKS)
+    assert any("COMPARISON" in p for p in problems)
+
+
+def test_a_fix_line_after_none_is_still_ignored():
+    text = decline_answer() + "\nFIX: use memory_leak anyway"
+    data, _ = check_answer(text, NAMES, LOG_LINES, RUNBOOKS)
+    assert "use memory_leak anyway" not in " ".join(data["proposed_fix"])
+
+
+def test_graph_end_to_end_with_a_declining_model():
+    state, _ = run_graph(ScriptedLLM(decline_answer()))
+    a = state["analysis"]
+    assert a["declined"] is True and a["chosen_runbook"] == "NONE"
+
+
+def test_low_confidence_decline_retries_without_fetching_none_runbook():
+    llm = ScriptedLLM(decline_answer(evidence=CAUSE_LOGS, confidence="low"),
+                      decline_answer(evidence=CAUSE_LOGS, confidence="medium"))
+    state, _ = run_graph(llm)
+    a = state["analysis"]
+    assert state["attempts"] == 2
+    assert "NONE" not in state["candidates"]
+    assert a["declined"] is True and a["chosen_runbook"] == "NONE" and a["valid"] is True

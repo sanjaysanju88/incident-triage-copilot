@@ -3,6 +3,7 @@
 Each MCP server runs as a child process (stdio) using the same Python
 that runs this code, so the venv's packages are always available.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -19,6 +20,7 @@ def _server(module: str) -> dict:
         "command": sys.executable,
         "args": ["-m", f"src.mcp_servers.{module}"],
         "cwd": str(ROOT),
+        "env": dict(os.environ),
     }
 
 

@@ -9,7 +9,7 @@ from functools import lru_cache
 
 from rank_bm25 import BM25Okapi
 
-from src.rag.ingest import get_vectorstore, load_chunks
+from src.rag.ingest import ensure_indexed, load_chunks
 
 
 def tokenize(text: str) -> list[str]:
@@ -28,7 +28,7 @@ def _bm25():
 
 @lru_cache(maxsize=1)
 def _vectorstore():
-    return get_vectorstore()
+    return ensure_indexed()
 
 
 def _key(doc) -> tuple[str, str]:

@@ -1,21 +1,22 @@
-
+﻿
 import asyncio
 
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
 from src.agents.graph import build_graph
-from tests.fakes import ScriptedLLM, answer, make_tools
+from tests.fakes import ScriptedLLM, answer, decline_answer, make_tools
 
 
-def scenario(tmp_path, steps):
+def scenario(tmp_path, steps, llm_factory=None):
     """steps: async function(graph, tickets, db) run inside one event loop."""
     tools, tickets, _ = make_tools()
     db = str(tmp_path / "checkpoints.sqlite")
 
     async def main():
         async with AsyncSqliteSaver.from_conn_string(db) as saver:
-            graph = build_graph(tools, ScriptedLLM(answer()), approval=True, checkpointer=saver)
+            llm = llm_factory() if llm_factory else ScriptedLLM(answer())
+            graph = build_graph(tools, llm, approval=True, checkpointer=saver)
             return await steps(graph, tickets, db)
     return asyncio.run(main())
 
@@ -126,3 +127,24 @@ def test_paused_incident_survives_a_restart(tmp_path):
     asyncio.run(first_process())
     asyncio.run(second_process())
     assert len(tickets) == 1
+
+
+def test_declined_analysis_files_an_escalation_ticket_on_approval(tmp_path):
+    async def steps(graph, tickets, db):
+        await start(graph)
+        await graph.ainvoke(Command(resume={"approved": True}), cfg("A"))
+        ticket = tickets[0]
+        assert "NEEDS MANUAL TRIAGE" in ticket["title"]
+        assert "escalate" in ticket["description"].lower()
+        assert "memory_leak" in ticket["description"]
+    scenario(tmp_path, steps, llm_factory=lambda: ScriptedLLM(decline_answer()))
+
+
+def test_reviewer_can_override_a_decline_with_a_specific_runbook(tmp_path):
+    async def steps(graph, tickets, db):
+        await start(graph)
+        await graph.ainvoke(Command(resume={"approved": True, "runbook": "memory_leak"}), cfg("A"))
+        ticket = tickets[0]
+        assert "reviewer chose: memory_leak" in ticket["title"]
+        assert "Restart pods one at a time." in ticket["description"]
+    scenario(tmp_path, steps, llm_factory=lambda: ScriptedLLM(decline_answer()))

@@ -41,7 +41,49 @@ def _past_incidents() -> list[dict]:
             for p in sorted(INCIDENT_DIR.glob("incident_*.json"))]
 
 
+def _pg_conn():
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        return None
+    try:
+        import psycopg
+    except ImportError as exc:
+        raise RuntimeError("Install cloud extras to use Postgres tickets: uv sync --extra cloud") from exc
+    conn = psycopg.connect(database_url)
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS tickets (
+            id SERIAL PRIMARY KEY,
+            ticket_id TEXT NOT NULL UNIQUE,
+            incident_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            severity TEXT NOT NULL,
+            status TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )"""
+    )
+    conn.commit()
+    return conn
+
+
 def _read_tickets() -> list[dict]:
+    conn = _pg_conn()
+    if conn is not None:
+        try:
+            with conn:
+                rows = conn.execute(
+                    "SELECT ticket_id, incident_id, title, description, severity, status, created_at "
+                    "FROM tickets ORDER BY id"
+                ).fetchall()
+        finally:
+            conn.close()
+        return [
+            {
+                "ticket_id": r[0], "incident_id": r[1], "title": r[2],
+                "description": r[3], "severity": r[4], "status": r[5], "created_at": r[6],
+            }
+            for r in rows
+        ]
     if not TICKET_FILE.exists():
         return []
     return json.loads(TICKET_FILE.read_text(encoding="utf-8"))
@@ -90,6 +132,33 @@ def create_ticket(incident_id: str, title: str, description: str, severity: str)
     if not 10 <= len(description) <= 2000:
         raise ToolError("description must be between 10 and 2000 characters.")
 
+    created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    conn = _pg_conn()
+    if conn is not None:
+        try:
+            with conn:
+                next_id = conn.execute(
+                    "SELECT nextval(pg_get_serial_sequence('tickets', 'id'))"
+                ).fetchone()[0]
+                ticket = {
+                    "ticket_id": f"TCK-{next_id:03}",
+                    "incident_id": incident_id,
+                    "title": title.strip(),
+                    "description": description.strip(),
+                    "severity": severity,
+                    "status": "open",
+                    "created_at": created_at,
+                }
+                conn.execute(
+                    "INSERT INTO tickets (id, ticket_id, incident_id, title, description, severity, status, created_at) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                    (next_id, ticket["ticket_id"], ticket["incident_id"], ticket["title"],
+                     ticket["description"], ticket["severity"], ticket["status"], ticket["created_at"]),
+                )
+        finally:
+            conn.close()
+        return ticket
+
     tickets = _read_tickets()
     ticket = {
         "ticket_id": f"TCK-{len(tickets) + 1:03}",
@@ -98,7 +167,7 @@ def create_ticket(incident_id: str, title: str, description: str, severity: str)
         "description": description.strip(),
         "severity": severity,
         "status": "open",
-        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        "created_at": created_at,
     }
     tickets.append(ticket)
     TICKET_FILE.parent.mkdir(parents=True, exist_ok=True)
