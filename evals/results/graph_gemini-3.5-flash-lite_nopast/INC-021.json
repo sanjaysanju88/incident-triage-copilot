@@ -1,0 +1,24 @@
+{
+  "id": "INC-021",
+  "expected": "rate_limit_429_spike",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "high_api_latency",
+    "db_connection_pool_exhausted",
+    "slow_database_queries",
+    "message_queue_backlog",
+    "memory_leak"
+  ],
+  "in_candidates": false,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 34.9,
+  "llm_calls": 2,
+  "input_tokens": 3937,
+  "output_tokens": 299
+}

@@ -1,0 +1,24 @@
+{
+  "id": "INC-018",
+  "expected": "network_packet_loss",
+  "chosen": "high_api_latency",
+  "candidates": [
+    "high_api_latency",
+    "db_connection_pool_exhausted",
+    "high_cpu_usage",
+    "database_deadlocks",
+    "memory_leak"
+  ],
+  "in_candidates": false,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 30.0,
+  "llm_calls": 1,
+  "input_tokens": 1911,
+  "output_tokens": 169
+}

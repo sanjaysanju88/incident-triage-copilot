@@ -1,0 +1,24 @@
+{
+  "id": "INC-003",
+  "expected": "database_deadlocks",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "slow_database_queries",
+    "database_deadlocks",
+    "expired_api_credentials",
+    "db_connection_pool_exhausted",
+    "high_api_latency"
+  ],
+  "in_candidates": true,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 34.0,
+  "llm_calls": 2,
+  "input_tokens": 3655,
+  "output_tokens": 308
+}

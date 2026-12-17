@@ -1,0 +1,26 @@
+{
+  "id": "INC-028",
+  "expected": "database_deadlocks",
+  "chosen": "memory_leak",
+  "candidates": [
+    "memory_leak",
+    "db_connection_pool_exhausted",
+    "high_api_latency",
+    "high_cpu_usage",
+    "message_queue_backlog"
+  ],
+  "in_candidates": false,
+  "correct": false,
+  "declined": false,
+  "confidence": "low",
+  "valid": false,
+  "problems": [
+    "missing lines: CONFIDENCE"
+  ],
+  "grounded_evidence": "0/0",
+  "attempts": 2,
+  "seconds": 61.6,
+  "llm_calls": 4,
+  "input_tokens": 7986,
+  "output_tokens": 612
+}
