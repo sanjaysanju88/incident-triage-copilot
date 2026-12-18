@@ -8,8 +8,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 ARG INSTALL_CLOUD=false
 
-RUN uv venv /app/.venv && \
-    uv pip install --python /app/.venv/bin/python \
+# Pin every package (including transitive ones) to the versions in uv.lock, which is what CI
+# tests, while still installing only what the API needs. The lock also covers the cloud extras.
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-hashes --no-emit-project --extra cloud -o /tmp/constraints.txt && \
+    uv venv /app/.venv && \
+    uv pip install --python /app/.venv/bin/python -c /tmp/constraints.txt \
         "aiosqlite>=0.21.0" \
         "chromadb>=1.5.9" \
         "fastapi>=0.165.0" \
@@ -26,7 +30,7 @@ RUN uv venv /app/.venv && \
         "rank-bm25>=0.2.2" \
         "uvicorn>=0.54.0" && \
     if [ "$INSTALL_CLOUD" = "true" ]; then \
-        uv pip install --python /app/.venv/bin/python \
+        uv pip install --python /app/.venv/bin/python -c /tmp/constraints.txt \
             "langchain-google-genai>=2.1.0" \
             "langgraph-checkpoint-postgres>=2.0.0" \
             "psycopg[binary]>=3.2.0"; \
