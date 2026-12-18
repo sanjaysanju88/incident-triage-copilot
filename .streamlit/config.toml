@@ -1,0 +1,42 @@
+[theme]
+base = "light"
+primaryColor = "#f9571b"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseRadius = "medium"
+showWidgetBorder = true
+showSidebarBorder = true
+paddingTop = "2rem"
+paddingBottom = "2rem"
+chartCategoricalColors = ["#6366f1", "#f9571b", "#10b981", "#f59e0b", "#8b5cf6"]
+
+[theme.light]
+primaryColor = "#f9571b"
+linkColor = "#4f46e5"
+backgroundColor = "#faf9f6"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#18181b"
+borderColor = "#e7e5e4"
+
+[theme.light.sidebar]
+backgroundColor = "#f5f4f0"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#18181b"
+borderColor = "#e7e5e4"
+primaryColor = "#f9571b"
+linkColor = "#4f46e5"
+
+[theme.dark]
+primaryColor = "#f9571b"
+linkColor = "#818cf8"
+backgroundColor = "#0b1120"
+secondaryBackgroundColor = "#111827"
+textColor = "#f8fafc"
+borderColor = "#1e293b"
+
+[theme.dark.sidebar]
+backgroundColor = "#0f172a"
+secondaryBackgroundColor = "#1e293b"
+textColor = "#f8fafc"
+borderColor = "#334155"
+primaryColor = "#f9571b"
+linkColor = "#818cf8"

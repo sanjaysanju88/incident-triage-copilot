@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Incident Triage Copilot — Engineering &amp; Deployment Report</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      color: #0f172a;
+      line-height: 1.5;
+      font-size: 11pt;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 20pt; margin: 0 0 4px 0; color: #0f172a; }
+    .subtitle { color: #475569; font-size: 10pt; margin: 0; }
+    h2 {
+      font-size: 13pt;
+      color: #1e40af;
+      margin: 18px 0 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      page-break-after: avoid;
+    }
+    ul { margin: 6px 0 10px 18px; padding: 0; }
+    li { margin-bottom: 5px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { background: #f8fafc; font-weight: 600; }
+    .box {
+      background: #f8fafc;
+      border-left: 3px solid #2563eb;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Incident Triage Copilot — Engineering &amp; Deployment Report</h1>
+    <p class="subtitle">Repository: sanjaysanju88/incident-triage-copilot &nbsp;|&nbsp; Date: 2026-12-18</p>
+  </header>
+
+  <h2>1. Root-Cause Fixes</h2>
+  <ul>
+    <li><strong>Empty <code>EMBED_PROVIDER</code> fallback (<code>src/rag/providers.py</code>):</strong> <code>docker-compose.yml</code> passed <code>EMBED_PROVIDER: ${EMBED_PROVIDER:-}</code>, setting it to <code>""</code> inside the container and causing <code>ValueError: Unsupported EMBED_PROVIDER: ''</code>. Updated <code>llm_provider()</code> and <code>embed_provider()</code> to treat empty/whitespace values as unset and fall back to <code>"ollama"</code> / <code>llm_provider()</code>.</li>
+    <li><strong>Masked MCP JSON parse errors (<code>src/agents/graph.py</code>):</strong> Added <code>_parse_json()</code> used by <code>_one()</code> and <code>_items()</code> so non-JSON MCP tool responses raise a <code>RuntimeError</code> containing the raw tool output instead of a bare <code>JSONDecodeError</code>.</li>
+    <li><strong>Partial checkpoint <code>KeyError: 'analysis'</code> (<code>src/api/main.py</code>, <code>src/ui/app.py</code>):</strong> Updated <code>view()</code> to report <code>"awaiting_approval"</code> only when <code>"approval_gate" in snap.next</code> with <code>analysis</code> and <code>ticket_draft</code> present; updated <code>investigate()</code> to call <code>adelete_thread(incident_id)</code> on exception; updated the UI to render a reset prompt for <code>"unknown"</code> state.</li>
+    <li><strong>Provider test isolation (<code>tests/test_providers.py</code>):</strong> Cleared <code>EMBED_PROVIDER</code> via <code>monkeypatch.delenv</code> in <code>test_gemini_requires_google_api_key</code> so host shell variables cannot leak into tests.</li>
+  </ul>
+
+  <h2>2. Gemini Model Upgrade &amp; 30-Incident Benchmark</h2>
+  <ul>
+    <li>Updated <code>evals/run_graph_eval.py</code> to use <code>get_chat_model()</code> instead of hardcoded <code>ChatOllama</code>.</li>
+    <li>Updated default <code>GEMINI_MODEL</code> from deprecated <code>gemini-2.5-flash</code> to <code>gemini-3.5-flash-lite</code> across <code>src/rag/providers.py</code>, <code>evals/run_graph_eval.py</code>, <code>docker-compose.yml</code>, <code>DEPLOY.md</code>, and <code>.env.example</code>.</li>
+  </ul>
+  <table>
+    <thead>
+      <tr>
+        <th>Method (30 dev incidents, <code>nopast</code>)</th>
+        <th>Top-1 Accuracy</th>
+        <th>Accuracy When Shown</th>
+        <th>Avg Time / Incident</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>First retrieved runbook (no model)</td>
+        <td><strong>37%</strong> (11/30)</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>gemini-3.5-flash-lite</code> (Ollama embeddings)</td>
+        <td><strong>30%</strong> (9/30)</td>
+        <td><strong>47%</strong></td>
+        <td><strong>29 s</strong></td>
+      </tr>
+      <tr>
+        <td><code>llama3.2</code> (baseline)</td>
+        <td><strong>23%</strong> (7/30)</td>
+        <td><strong>37%</strong></td>
+        <td>~44 s</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Verification, Documentation &amp; Reusable Skill</h2>
+  <ul>
+    <li><strong>Automated tests:</strong> All <strong>47 tests</strong> in <code>uv run pytest tests</code> passed locally and on GitHub Actions (run <code>50163805882</code>).</li>
+    <li><strong>Documentation &amp; artifacts:</strong> Updated <code>README.md</code>, <code>DEPLOY.md</code>, and <code>.env.example</code>, and committed the <code>gemini-3.5-flash-lite</code> evaluation results.</li>
+    <li><strong>Reusable skill:</strong> Created <code>production-debug-and-release</code> (<code>SKILL.md</code>) covering masked-error unwrapping, permanent-fix auditing, benchmarking, CI verification, and doc/artifact synchronization.</li>
+  </ul>
+
+  <h2>4. Cloud Deployment (GHCR + Neon Postgres + Azure Container Apps)</h2>
+  <ul>
+    <li><strong>Container registry:</strong> Built and pushed <code>ghcr.io/sanjaysanju88/agentic-ops-api:latest</code> (with <code>INSTALL_CLOUD=true</code>) and <code>ghcr.io/sanjaysanju88/agentic-ops-ui:latest</code>.</li>
+    <li><strong>Persistent database:</strong> Connected Neon Postgres project <code>old-frog-30156728</code> (org <code>org-delicate-math-94975832</code>) via <code>DATABASE_URL</code> for LangGraph checkpoints and tickets.</li>
+    <li><strong>Azure Container Apps:</strong> Deployed <code>api</code> (internal ingress, port 8000) and <code>ui</code> (external ingress, port 8501) in <code>agentic-ops-rg</code> (<code>centralindia</code>).</li>
+  </ul>
+  <div class="box">
+    <strong>Live Portfolio URL:</strong> <code>https://ui.delightfulisland-c2df9730.centralindia.azurecontainerapps.io/</code>
+  </div>
+
+  <h2>5. Frontend Redesign &amp; CI/CD Pipeline</h2>
+  <ul>
+    <li><strong>Theme &amp; container:</strong> Added <code>.streamlit/config.toml</code> (dual light/dark theme, <code>Inter</code> font, widget borders) and updated <code>Dockerfile.ui</code> to copy <code>.streamlit</code>.</li>
+    <li><strong>UI redesign (<code>src/ui/app.py</code>):</strong> Added sidebar queue metrics, <code>st.pills</code> status filter, <code>st.badge</code> incident header, two-column review layout (<em>Investigation findings</em> + <em>Human review &amp; ticket approval</em>), metric cards, and Material Symbols icons.</li>
+    <li><strong>CI/CD (<code>.github/workflows/ci.yml</code>):</strong> Added a <code>deploy</code> job after <code>test</code> on pushes to <code>main</code> to build/push both Docker images to GHCR and update both Azure Container Apps via <code>az containerapp update</code>.</li>
+  </ul>
+</body>
+</html>

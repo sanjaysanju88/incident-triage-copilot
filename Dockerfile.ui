@@ -6,6 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN pip install --no-cache-dir "streamlit>=1.67.0" "httpx>=0.27.0"
 
+COPY .streamlit ./.streamlit
 COPY src/ui/app.py ./src/ui/app.py
 
 EXPOSE 8501
