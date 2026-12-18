@@ -3,19 +3,45 @@ r"""Review screen for the incident triage copilot.
 Start the API first (uvicorn src.api.main:app --port 8000), then in a second terminal:
     streamlit run src/ui/app.py
 """
+import hmac
 import os
 import re
+import time
 
 import httpx
 import streamlit as st
 
 API = os.getenv("API_URL", "http://127.0.0.1:8000")
+UI_PASSWORD = os.getenv("UI_PASSWORD", "")
 
 st.set_page_config(
     page_title="Incident Copilot",
     page_icon=":material/troubleshoot:",
     layout="wide",
 )
+
+
+def require_login() -> None:
+    """Shared-password gate. Only active when UI_PASSWORD is set, so local use needs no login.
+
+    Set it for any internet-facing deployment: the UI can start investigations (which spend
+    LLM quota), approve tickets and reset incidents, and the API behind it has no auth of its own.
+    """
+    if not UI_PASSWORD or st.session_state.get("authed"):
+        return
+    st.title("Incident Copilot", anchor=False)
+    with st.form("login"):
+        attempt = st.text_input("Password", type="password")
+        if st.form_submit_button("Sign in", type="primary"):
+            if hmac.compare_digest(attempt.encode(), UI_PASSWORD.encode()):
+                st.session_state["authed"] = True
+                st.rerun()
+            time.sleep(1)  # slow down password guessing
+            st.error("Wrong password.")
+    st.stop()
+
+
+require_login()
 
 SEVERITY_COLORS = {"P1": "red", "P2": "orange", "P3": "blue"}
 STATUS_META = {
