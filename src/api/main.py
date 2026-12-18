@@ -6,6 +6,7 @@ Run from the project root (venv active, Ollama running):
 Every incident has one LangGraph thread (thread id = incident id). The thread is stored in
 data\checkpoints.sqlite, so a paused incident survives a server restart.
 """
+import logging
 import os
 import re
 from contextlib import asynccontextmanager
@@ -23,6 +24,7 @@ from src.rag.providers import get_chat_model
 ROOT = Path(__file__).resolve().parents[2]
 DB = Path(os.getenv("CHECKPOINTS_DB", ROOT / "data" / "checkpoints.sqlite"))
 ID_PATTERN = re.compile(r"^INC-\d{3}$")
+log = logging.getLogger("uvicorn.error")   # shows up in `az containerapp logs`
 
 
 class Decision(BaseModel):
@@ -136,6 +138,7 @@ def create_app(llm=None, rewrite=None, db_path: Path = DB, tools=None) -> FastAP
                 {"incident_id": incident_id, "attempts": 0},
                 {"configurable": {"thread_id": incident_id}, "recursion_limit": 40})
         except Exception as e:
+            log.exception("investigation of %s failed", incident_id)   # full traceback for the logs
             await app.state.saver.adelete_thread(incident_id)
             raise HTTPException(502, f"investigation failed: {type(e).__name__}: {str(e)[:200]}")
         return await view(incident_id)

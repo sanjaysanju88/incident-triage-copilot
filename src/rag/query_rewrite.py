@@ -6,6 +6,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from src.llm_text import reply_text
 from src.rag.providers import get_chat_model
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,7 +48,7 @@ Answer exactly in this format:
 TYPES: <type 1>; <type 2>; <type 3>
 DETAILS: <2 sentences>"""
 
-    out = llm.invoke(prompt).content
+    out = reply_text(llm.invoke(prompt).content)   # Gemini returns a list of blocks, Ollama a string
     out = re.sub(r"<think>.*?</think>", "", out, flags=re.DOTALL).strip()
 
     cache[text] = out

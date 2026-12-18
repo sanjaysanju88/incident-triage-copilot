@@ -125,3 +125,10 @@ def test_low_confidence_decline_retries_without_fetching_none_runbook():
     assert state["attempts"] == 2
     assert "NONE" not in state["candidates"]
     assert a["declined"] is True and a["chosen_runbook"] == "NONE" and a["valid"] is True
+
+
+def test_model_reply_as_a_list_of_content_blocks_is_accepted():
+    """Gemini returns content blocks instead of a string; the analysis must come out the same."""
+    state, _ = run_graph(ScriptedLLM([{"type": "text", "text": answer()}]))
+    a = state["analysis"]
+    assert a["chosen_runbook"] == "memory_leak" and a["valid"] is True
