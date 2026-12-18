@@ -7,6 +7,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,9 +22,14 @@ jobs:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # One deploy at a time, so two quick pushes cannot finish out of order.
+    concurrency:
+      group: deploy-azure
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
+      id-token: write   # lets azure/login use OIDC (see DEPLOY.md, "Passwordless Azure login")
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +48,8 @@ jobs:
           file: Dockerfile.api
           push: true
           build-args: INSTALL_CLOUD=true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
           tags: |
             ghcr.io/${{ github.repository_owner }}/agentic-ops-api:latest
             ghcr.io/${{ github.repository_owner }}/agentic-ops-api:${{ github.sha }}
@@ -51,11 +60,25 @@ jobs:
           context: .
           file: Dockerfile.ui
           push: true
+          cache-from: type=gha,scope=ui
+          cache-to: type=gha,mode=max,scope=ui
           tags: |
             ghcr.io/${{ github.repository_owner }}/agentic-ops-ui:latest
             ghcr.io/${{ github.repository_owner }}/agentic-ops-ui:${{ github.sha }}
 
-      - name: Azure login
+      # Passwordless login: used once the repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID
+      # and AZURE_SUBSCRIPTION_ID exist (DEPLOY.md explains how to create them).
+      - name: Azure login (OIDC)
+        if: ${{ vars.AZURE_CLIENT_ID != '' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Fallback until then: the service principal JSON stored in the AZURE_CREDENTIALS secret.
+      - name: Azure login (service principal secret)
+        if: ${{ vars.AZURE_CLIENT_ID == '' }}
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
@@ -66,3 +89,15 @@ jobs:
             --image ghcr.io/${{ github.repository_owner }}/agentic-ops-api:${{ github.sha }}
           az containerapp update -n ui -g agentic-ops-rg \
             --image ghcr.io/${{ github.repository_owner }}/agentic-ops-ui:${{ github.sha }}
+
+      # A successful update does not prove the new revision started, so check it.
+      - name: Check the deployment is healthy
+        run: |
+          for app in api ui; do
+            state=$(az containerapp show -n "$app" -g agentic-ops-rg --query properties.provisioningState -o tsv)
+            echo "$app provisioningState: $state"
+            [ "$state" = "Succeeded" ] || { echo "::error::$app did not provision (state: $state)"; exit 1; }
+          done
+          fqdn=$(az containerapp show -n ui -g agentic-ops-rg --query properties.configuration.ingress.fqdn -o tsv)
+          # The app scales to zero, so the first request waits for a cold start: allow about 2 minutes.
+          curl -fsS --retry 12 --retry-delay 10 --retry-all-errors "https://$fqdn/_stcore/health"
