@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from src.agents.approval import add_approval
 from src.agents.investigator import strip_thinking
 from src.agents.state import Analysis, IncidentState
+from src.llm_text import reply_text
 
 MAX_ATTEMPTS = 2
 LABELS = ["COMPARISON", "RUNBOOK", "ROOT CAUSE", "EVIDENCE", "CONFIDENCE"]
@@ -223,7 +224,7 @@ Rules:
         data, problems, feedback = None, ["no attempt"], ""
         for _ in range(2):                           # one re-ask with specific feedback
             reply = await llm.ainvoke(prompt + feedback)
-            text = reply.content if isinstance(reply.content, str) else _texts(reply.content)[0]
+            text = reply_text(reply.content)
             data, problems = check_answer(text, names, state["logs"], state["runbooks"])
             if data and not problems:
                 break
