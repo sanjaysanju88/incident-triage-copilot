@@ -1,0 +1,24 @@
+{
+  "id": "INC-005",
+  "expected": "db_connection_pool_exhausted",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "db_connection_pool_exhausted",
+    "memory_leak",
+    "third_party_api_outage",
+    "autoscaling_not_triggering",
+    "load_balancer_unhealthy_targets"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 22.1,
+  "llm_calls": 1,
+  "input_tokens": 2126,
+  "output_tokens": 178
+}

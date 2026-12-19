@@ -1,0 +1,24 @@
+{
+  "id": "INC-010",
+  "expected": "failed_deployment",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "db_connection_pool_exhausted",
+    "high_api_latency",
+    "config_change_regression",
+    "pod_crashloopbackoff",
+    "third_party_api_outage"
+  ],
+  "in_candidates": false,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "2/2",
+  "attempts": 1,
+  "seconds": 23.8,
+  "llm_calls": 1,
+  "input_tokens": 2134,
+  "output_tokens": 136
+}

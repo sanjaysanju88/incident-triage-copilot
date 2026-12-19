@@ -1,0 +1,24 @@
+{
+  "id": "INC-026",
+  "expected": "autoscaling_not_triggering",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "expired_api_credentials",
+    "database_replication_lag",
+    "db_connection_pool_exhausted",
+    "autoscaling_not_triggering",
+    "high_cpu_usage"
+  ],
+  "in_candidates": true,
+  "correct": false,
+  "declined": false,
+  "confidence": "medium",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 23.4,
+  "llm_calls": 1,
+  "input_tokens": 1918,
+  "output_tokens": 182
+}

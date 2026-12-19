@@ -1,0 +1,24 @@
+{
+  "id": "INC-004",
+  "expected": "database_replication_lag",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "database_replication_lag",
+    "db_connection_pool_exhausted",
+    "message_queue_backlog",
+    "third_party_api_outage",
+    "database_deadlocks"
+  ],
+  "in_candidates": true,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 22.5,
+  "llm_calls": 1,
+  "input_tokens": 2057,
+  "output_tokens": 149
+}

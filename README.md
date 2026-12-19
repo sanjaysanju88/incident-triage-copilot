@@ -8,7 +8,9 @@ suggests a root cause, and **never creates a ticket without a human decision**.
 
 The main finding, which shaped the design: on my 30-incident benchmark, a small local model used as a
 "judge" over retrieved runbooks was **less accurate than simply trusting the retrieval ranking**.
-So retrieval ranks, the model explains, code copies the fix steps, and a human approves every action.
+A small cloud model (`gemini-3.5-flash-lite`) did better, but on the dev set it only matched the ranking
+(33% against 30%). It was ahead on the 10-incident held-out split (40% against 20%), which is too small to be
+sure. So retrieval ranks, the model explains, code copies the fix steps, and a human approves every action.
 
 All data is synthetic. Treat every number below as a rough baseline, not a general claim.
 
@@ -47,11 +49,18 @@ Everything is generated into [`docs/RESULTS.md`](docs/RESULTS.md) by `scripts/ma
 | Right runbook among the 5 candidates (ceiling for any judge) | 19 of 30 (63%) |
 | llama3.2 as judge, past incidents visible | 4 of 30 (13%) |
 | llama3.2 as judge, past incidents hidden | 7 of 30 (23%) |
-| gemini-3.5-flash-lite as judge, past incidents hidden | 9 of 30 (30%) |
+| gemini-3.5-flash-lite as judge, past incidents hidden (local embeddings) | 9 of 30 (30%) |
+| gemini-3.5-flash-lite as judge, past incidents visible (Gemini embeddings) | 10 of 30 (33%) |
 
 - The judge was right 21% of the time when the correct runbook was shown (chance with 5 options is 20%).
   With past incidents hidden it was 37% (`llama3.2`) and 47% (`gemini-3.5-flash-lite`).
 - The model's own confidence was not informative: "medium" was right 4 of 25 times, "low" 0 of 5.
+  For `gemini-3.5-flash-lite` (past incidents visible) "high" was right 9 of 24 times and "medium" 1 of 6.
+- Gemini chose two generic runbooks, `db_connection_pool_exhausted` and `high_api_latency`, in 16 of its 20
+  wrong answers. In the 10 incidents where the right runbook was not among the candidates it never answered
+  "none of these"; it guessed, usually with "high" confidence. This is the next thing to fix.
+- With Gemini embeddings the retrieval baseline moves (first retrieved: 9 of 30 against 11 of 30 with local
+  embeddings), so judge rows are only fully comparable when they share the same embeddings.
 - llama3.2 needs about 44 s and 200 output tokens per incident (`gemini-3.5-flash-lite` averages 29 s with local Ollama embeddings). `llama3.1:8b` (first 10 incidents, an earlier
   prompt version) took 142 s per incident and got 1 of 10 right, where retrieval alone got 3 of 10.
 - A reviewer choosing among the 5 candidates has the right runbook available 63% of the time, which is why the
@@ -105,6 +114,14 @@ them (INC-003, 005, 007, 009, 011, 013, 015, 018, 022, 027) and only ran this ch
 | Judge accuracy (top-1) | 23% | 30% |
 | Accuracy when right runbook shown | 37% | 43% |
 | First retrieved runbook (no model) | 37% | 40% |
+
+`gemini-3.5-flash-lite` (past incidents visible, Gemini embeddings) on the same split:
+
+| | Full dev set (30) | Held-out subset (10) |
+|---|---|---|
+| Judge accuracy (top-1) | 33% | 40% |
+| Accuracy when right runbook shown | 50% | 57% |
+| First retrieved runbook (no model) | 30% | 20% |
 
 The held-out numbers are close to the dev numbers (within noise for a 10-incident sample), which is
 some evidence the earlier tuning wasn't simply overfitting to the dev set — though with this few

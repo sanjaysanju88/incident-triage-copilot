@@ -1,0 +1,24 @@
+{
+  "id": "INC-022",
+  "expected": "redis_cache_cold_start",
+  "chosen": "redis_cache_cold_start",
+  "candidates": [
+    "rate_limit_429_spike",
+    "db_connection_pool_exhausted",
+    "redis_cache_cold_start",
+    "oom_killed_container",
+    "high_cpu_usage"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 22.4,
+  "llm_calls": 1,
+  "input_tokens": 2016,
+  "output_tokens": 204
+}
