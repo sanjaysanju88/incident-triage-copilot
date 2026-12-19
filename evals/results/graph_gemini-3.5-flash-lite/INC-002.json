@@ -1,0 +1,24 @@
+{
+  "id": "INC-002",
+  "expected": "config_change_regression",
+  "chosen": "db_connection_pool_exhausted",
+  "candidates": [
+    "db_connection_pool_exhausted",
+    "redis_cache_cold_start",
+    "third_party_api_outage",
+    "high_api_latency",
+    "config_change_regression"
+  ],
+  "in_candidates": true,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 24.9,
+  "llm_calls": 2,
+  "input_tokens": 4403,
+  "output_tokens": 363
+}

@@ -1,0 +1,24 @@
+{
+  "id": "INC-012",
+  "expected": "high_api_latency",
+  "chosen": "high_api_latency",
+  "candidates": [
+    "high_api_latency",
+    "db_connection_pool_exhausted",
+    "third_party_api_outage",
+    "network_packet_loss",
+    "memory_leak"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "1/1",
+  "attempts": 1,
+  "seconds": 22.9,
+  "llm_calls": 1,
+  "input_tokens": 2110,
+  "output_tokens": 115
+}

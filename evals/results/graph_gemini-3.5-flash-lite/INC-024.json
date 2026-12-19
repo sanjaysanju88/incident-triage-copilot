@@ -1,0 +1,24 @@
+{
+  "id": "INC-024",
+  "expected": "ssl_certificate_expiry",
+  "chosen": "ssl_certificate_expiry",
+  "candidates": [
+    "ssl_certificate_expiry",
+    "high_api_latency",
+    "database_replication_lag",
+    "expired_api_credentials",
+    "third_party_api_outage"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "1/1",
+  "attempts": 1,
+  "seconds": 22.5,
+  "llm_calls": 1,
+  "input_tokens": 2029,
+  "output_tokens": 115
+}

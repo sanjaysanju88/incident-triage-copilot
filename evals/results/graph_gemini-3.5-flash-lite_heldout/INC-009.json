@@ -1,0 +1,24 @@
+{
+  "id": "INC-009",
+  "expected": "expired_api_credentials",
+  "chosen": "expired_api_credentials",
+  "candidates": [
+    "expired_api_credentials",
+    "high_api_latency",
+    "redis_cache_cold_start",
+    "third_party_api_outage",
+    "slow_database_queries"
+  ],
+  "in_candidates": true,
+  "correct": true,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 22.0,
+  "llm_calls": 1,
+  "input_tokens": 2072,
+  "output_tokens": 169
+}

@@ -1,0 +1,24 @@
+{
+  "id": "INC-017",
+  "expected": "message_queue_backlog",
+  "chosen": "oom_killed_container",
+  "candidates": [
+    "high_cpu_usage",
+    "db_connection_pool_exhausted",
+    "load_balancer_unhealthy_targets",
+    "pod_crashloopbackoff",
+    "oom_killed_container"
+  ],
+  "in_candidates": false,
+  "correct": false,
+  "declined": false,
+  "confidence": "high",
+  "valid": true,
+  "problems": [],
+  "grounded_evidence": "3/3",
+  "attempts": 1,
+  "seconds": 23.3,
+  "llm_calls": 1,
+  "input_tokens": 2011,
+  "output_tokens": 180
+}
