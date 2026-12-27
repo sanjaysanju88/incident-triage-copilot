@@ -1,3 +1,5 @@
+[Model evaluation on 30 synthetic incidents](docs/MODEL_REVIEW.md) · Gemini matched 10 labels and Llama matched 5 with BM25 and no history or query expansion. Keep human review mandatory.
+
 **Updated build** · [Start here for access setup, verification and evaluation results](docs/OPERATIONS.md).
 The API requires a personal token. Rebuild the vector index after updating runbooks.
 Fresh retrieval measurements on 30 synthetic incidents put the correct runbook first in 12 hybrid searches and 10 BM25 searches. See the operator guide for tradeoffs. The original experiment results below predate these changes.

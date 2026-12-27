@@ -65,3 +65,7 @@ The saved development report includes the 150-chunk nomic-embed-text index. The 
 Hybrid won first position. BM25 covered more expected labels among five candidates. Do not infer a diagnosis improvement from either metric. A disposable PostgreSQL 16 instance passed checkpoint setup and read, six contenders for one incident lock, and eight concurrent creates returning one ticket. On Windows this database check used a selector event loop because async psycopg rejected the default Proactor loop. Use Linux containers for combined PostgreSQL and subprocess MCP operation.
 
 Set OLLAMA_CPU_ONLY=1 for chat inference if CUDA cannot initialize. This leaves embeddings on the provider default. Azure rollout now requires an API secret named triage-users. Prepare it before merging. Confirm the API readiness response and a signed-in UI session after deployment.
+
+## Model comparison
+
+Run `uv run python -m evals.compare_models` once per provider with LLM_PROVIDER set to ollama or gemini. Gemini needs the cloud extras and a Google key and can consume billable quota. The command uses the 30 synthetic cases and calls the read tools in process, with BM25 only, no rewriting and no past incidents. Interrupted runs resume from per-case files. This isolates model selection from changes to embeddings and excludes MCP transport latency. The production workflow can use different retrieval and context settings.
