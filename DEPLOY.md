@@ -65,16 +65,15 @@ That is an accepted trade-off for $0/month; mounting an Azure Files volume would
 ---
 
 ## 4. Securing the cloud deployment
-The `ui` app has public ingress, and the `api` behind it has no authentication of its own. Anyone who can open
-the UI can start investigations (which spend Gemini quota), approve tickets and reset incidents.
-
+Provide TRIAGE_USERS to the API as a secret. See [the operator guide](docs/OPERATIONS.md) for roles and JSON format.
+Kubernetes expects secret triage-access with key users. In Azure add the JSON as a Container Apps secret named triage-users and set TRIAGE_USERS=secretref:triage-users on the API.
 - **Set `UI_PASSWORD`.** The Streamlit UI then shows a login form before anything else. If you created the `ui`
   app before this was added, add the password to it:
   ```powershell
   az containerapp secret set -n ui -g agentic-ops-rg --secrets ui-password="<a long random password>"
   az containerapp update -n ui -g agentic-ops-rg --set-env-vars UI_PASSWORD=secretref:ui-password
   ```
-  Locally, leave `UI_PASSWORD` unset and there is no login. A shared password is basic protection for a demo, not SSO.
+  Locally, leave `UI_PASSWORD` unset to skip the extra shared password. Personal API tokens are still required. A shared password is basic protection for a demo, not SSO.
 - **Keep the Gemini key's Google project on the free tier** (no billing account attached), so abuse hits a quota
   instead of a bill.
 - **Keep `api` on internal ingress** (as in section 3) so only the UI can reach it.

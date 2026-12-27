@@ -10,6 +10,7 @@ Resumable: each finished incident is saved, so a stopped run continues where it 
 Results are stored per model, so you can compare qwen3:4b with qwen3:8b.
 """
 import asyncio
+import hashlib
 import json
 import os
 import sys
@@ -53,6 +54,12 @@ async def run_one(tools, llm, rewrite, use_past, inc: dict) -> dict:
         "declined": a.get("declined", False),
         "confidence": a["confidence"], "valid": a["valid"], "problems": a["problems"],
         "grounded_evidence": a["grounded_evidence"], "attempts": final["attempts"],
+        "citations": a.get("citations", []),
+        "review_required": bool(a.get("declined") or not a["valid"]),
+        "wrong_high_confidence": a["confidence"] == "high" and a["chosen_runbook"] != inc["expected_runbook"],
+        "analysis_estimate_usd": ((counting.input_tokens*float(os.environ["INPUT_PER_M"]) +
+                                   counting.output_tokens*float(os.environ["OUTPUT_PER_M"]))/1e6
+                                   if os.getenv("INPUT_PER_M") and os.getenv("OUTPUT_PER_M") else None),
         "seconds": round(seconds, 1), "llm_calls": counting.calls,
         "input_tokens": counting.input_tokens, "output_tokens": counting.output_tokens,
     }
@@ -76,7 +83,7 @@ def summarize(rows: list[dict], title: str) -> None:
         bad_declines = sum(r["in_candidates"] for r in declined)
         print(f"declined (said NONE)   {len(declined)}/{n}   "
               f"({good_declines} honest - right answer wasn't shown, {bad_declines} gave up despite it being shown)")
-    first = sum(r["candidates"][0] == r["expected"] for r in rows)
+    first = sum(r["candidates"][:1] == [r["expected"]] for r in rows)
     top3 = sum(r["expected"] in r["candidates"][:3] for r in rows)
     print(f"baseline: first retrieved runbook  {pct(first, n)}   (no model at all)")
     print(f"baseline: right one in top 3       {pct(top3, n)}")
@@ -129,9 +136,18 @@ async def main(args: list[str]) -> None:
     model = (os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if provider == "gemini"
              else os.getenv("OLLAMA_MODEL", "llama3.2"))
     run_name = model.replace(":", "-") + ("" if use_past else "_nopast") + ("_heldout" if heldout else "")
+    config = {k:os.getenv(k) for k in ("EMBED_PROVIDER","EMBED_MODEL","GEMINI_EMBED_MODEL",
+              "SEARCH_MODE","SEARCH_DEPTH","RRF_K","SEARCH_SECTIONS","INPUT_PER_M","OUTPUT_PER_M")}
+    config.update(provider=provider, model=model, past=use_past)
+    source = sorted((ROOT/"src").rglob("*.py")) + sorted((ROOT/"data/runbooks").glob("*.md")) + all_files + [Path(__file__)]
+    digest = hashlib.sha256(json.dumps(config,sort_keys=True).encode())
+    for path in source:
+        digest.update(path.read_bytes())
+    run_name += "_" + digest.hexdigest()[:12]
     run_dir = ROOT / "evals" / "results" / f"graph_{run_name}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
+    (run_dir/"manifest.json").write_text(json.dumps(dict(config, sha256=digest.hexdigest()),indent=2))
     llm = get_chat_model(num_ctx=8192)
     tools = await load_tools()
     split = "held-out" if heldout else "dev"

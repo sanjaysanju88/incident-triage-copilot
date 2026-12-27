@@ -77,7 +77,7 @@ def test_unusable_answers_end_as_invalid_and_low():
     llm = ScriptedLLM("no format at all")
     state, _ = run_graph(llm)
     a = state["analysis"]
-    assert a["valid"] is False and a["confidence"] == "low" and a["chosen_runbook"] in NAMES
+    assert a["valid"] is False and a["confidence"] == "low" and a["chosen_runbook"] == "NONE"
 
 
 def test_past_incidents_can_be_hidden():
@@ -132,3 +132,32 @@ def test_model_reply_as_a_list_of_content_blocks_is_accepted():
     state, _ = run_graph(ScriptedLLM([{"type": "text", "text": answer()}]))
     a = state["analysis"]
     assert a["chosen_runbook"] == "memory_leak" and a["valid"] is True
+
+
+def test_partial_and_fabricated_quotes_cannot_pass():
+    for quotes in [["heap"], [CAUSE_LOGS[0], "made up"]]:
+        state, _ = run_graph(ScriptedLLM(answer(evidence=quotes)))
+        assert state["analysis"]["declined"] and not state["analysis"]["valid"]
+
+
+def test_empty_retrieval():
+    tools, _, _ = make_tools()
+    next(t for t in tools if t.name=="search_runbooks")._fn = lambda **kw: []
+    model = ScriptedLLM(answer())
+    state = asyncio.run(build_graph(tools, model).ainvoke({"incident_id":"INC-001"}))
+    assert state["analysis"]["declined"] and model.calls == 0
+
+
+def test_timeout_budget_and_malformed_data():
+    from src.controls import measured
+    from src.agents.graph import _one
+    import pytest
+    calls = []
+    async def slow():
+        calls.append(1)
+        await asyncio.sleep(1)
+    with pytest.raises(TimeoutError):
+        asyncio.run(measured("read", slow, .001, 1))
+    assert len(calls) == 2
+    with pytest.raises(RuntimeError):
+        _one("not JSON")

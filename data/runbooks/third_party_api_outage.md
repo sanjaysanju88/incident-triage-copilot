@@ -21,6 +21,9 @@
 4. Check the API's response headers for any indication of throttling or rate limiting.
 5. Verify that the API's dependencies and integrations are functioning correctly.
 
+## Distinguishing evidence
+Compare upstream provider failures across independent clients with healthy internal dependencies.
+
 ## Fix
 - Check the API's status page for any information on when the outage is expected to be resolved.
 - Reach out to the API provider for assistance and guidance.

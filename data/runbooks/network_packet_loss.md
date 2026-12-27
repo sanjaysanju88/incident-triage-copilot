@@ -19,6 +19,9 @@
 4. Run a network latency test to detect high latency or jitter.
 5. Check the network topology and routing tables for anomalies.
 
+## Distinguishing evidence
+Correlate packet loss with TCP retransmissions across the affected network path.
+
 ## Fix
 - Adjust network configuration to reduce congestion (e.g., increase buffer sizes).
 - Verify and correct misconfigured network interfaces or routing.

@@ -4,6 +4,7 @@ Test from the project root:
     python -m src.rag.retriever "your query"
 """
 import logging
+import os
 import re
 import sys
 from functools import lru_cache
@@ -73,7 +74,7 @@ def vector_search(query: str, k: int = 20):
         return vs.similarity_search(query, k=k)
     except Exception as exc:
         _vector_search_disabled_reason = f"{type(exc).__name__}: {exc}"
-        log.exception(
+        log.warning(
             "Vector runbook search failed; disabling vector search for this process. "
             "Hybrid retrieval will use BM25 until restart."
         )
@@ -83,11 +84,12 @@ def vector_search(query: str, k: int = 20):
 def bm25_search(query: str, k: int = 20):
     scores = _bm25().get_scores(list(dict.fromkeys(tokenize(query))))
     top = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    return [_chunks()[i] for i in top]
+    return [_chunks()[i] for i in top if scores[i] > 0]
 
 
-def hybrid_search(query: str, k: int = 20, rrf_k: int = 60):
+def hybrid_search(query: str, k: int = 20, rrf_k: int | None = None):
     """Reciprocal rank fusion: a chunk ranked high by either method rises."""
+    rrf_k = rrf_k or max(1, int(os.getenv('RRF_K', '60')))
     fused: dict = {}
     docs: dict = {}
     for ranking in (vector_search(query, k), bm25_search(query, k)):
@@ -99,7 +101,13 @@ def hybrid_search(query: str, k: int = 20, rrf_k: int = 60):
 
 
 def search(query: str, mode: str = "hybrid", k: int = 20):
-    return {"vector": vector_search, "bm25": bm25_search, "hybrid": hybrid_search}[mode](query, k)
+    docs = {"vector": vector_search, "bm25": bm25_search, "hybrid": hybrid_search}[mode](query, k)
+    return filter_sections(docs)
+
+
+def filter_sections(docs):
+    allowed = {x.strip().lower() for x in os.getenv("SEARCH_SECTIONS", "").split(",") if x.strip()}
+    return [d for d in docs if not allowed or d.metadata["section"].lower() in allowed]
 
 
 def rank_runbooks(query: str, mode: str = "hybrid") -> list[str]:

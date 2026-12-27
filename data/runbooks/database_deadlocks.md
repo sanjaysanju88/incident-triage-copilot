@@ -18,6 +18,9 @@
 3. Inspect the database schema and indexes for potential bottlenecks.
 4. Monitor the database's performance and wait times.
 
+## Distinguishing evidence
+Look for deadlock detected, SQLSTATE 40P01, a lock cycle and a victim transaction.
+
 ## Fix
 - Adjust the isolation level to reduce contention.
 - Optimize queries to reduce locking requirements.

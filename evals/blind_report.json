@@ -1,0 +1,480 @@
+{
+  "data": "5e8b97f3b1414aad51fa1de0512c02b44ec65b62cedbfeb6363f1041e7ba8756",
+  "code": "87b2e9ba80becc5a47c27734df2b9494d5b8d79111fb73d2921224d2f381bec6",
+  "config": {
+    "SEARCH_SECTIONS": null,
+    "EMBED_PROVIDER": null,
+    "EMBED_MODEL": null,
+    "GEMINI_EMBED_MODEL": null,
+    "LLM_PROVIDER": null,
+    "OLLAMA_MODEL": null,
+    "GEMINI_MODEL": null
+  },
+  "missing_fix": [],
+  "review": {
+    "INC-001": "Review evidence manually. No exact label token in cause logs.",
+    "INC-002": "Review evidence manually. No exact label token in cause logs.",
+    "INC-003": "Review evidence manually. No exact label token in cause logs.",
+    "INC-006": "Review evidence manually. No exact label token in cause logs.",
+    "INC-007": "Review evidence manually. No exact label token in cause logs.",
+    "INC-010": "Review evidence manually. No exact label token in cause logs.",
+    "INC-012": "Review evidence manually. No exact label token in cause logs.",
+    "INC-014": "Review evidence manually. No exact label token in cause logs.",
+    "INC-015": "Review evidence manually. No exact label token in cause logs.",
+    "INC-016": "Review evidence manually. No exact label token in cause logs.",
+    "INC-017": "Review evidence manually. No exact label token in cause logs.",
+    "INC-018": "Review evidence manually. No exact label token in cause logs.",
+    "INC-019": "Review evidence manually. No exact label token in cause logs.",
+    "INC-020": "Review evidence manually. No exact label token in cause logs.",
+    "INC-026": "Review evidence manually. No exact label token in cause logs.",
+    "INC-027": "Review evidence manually. No exact label token in cause logs.",
+    "INC-028": "Review evidence manually. No exact label token in cause logs."
+  },
+  "historical": {
+    "graph_gemini-3.5-flash-lite": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-003",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-017",
+        "INC-019",
+        "INC-021",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-004",
+        "INC-009",
+        "INC-015",
+        "INC-016",
+        "INC-018",
+        "INC-020",
+        "INC-025",
+        "INC-026",
+        "INC-029"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-006",
+        "INC-008",
+        "INC-011",
+        "INC-012",
+        "INC-013",
+        "INC-022",
+        "INC-023",
+        "INC-024",
+        "INC-030"
+      ]
+    },
+    "graph_gemini-3.5-flash-lite_heldout": {
+      "missing_candidate": [
+        "INC-003",
+        "INC-007",
+        "INC-027"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-009",
+        "INC-011",
+        "INC-022"
+      ],
+      "selection": [
+        "INC-013",
+        "INC-015",
+        "INC-018"
+      ]
+    },
+    "graph_gemini-3.5-flash-lite_nopast": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-018",
+        "INC-019",
+        "INC-020",
+        "INC-021",
+        "INC-026",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-006",
+        "INC-013",
+        "INC-015",
+        "INC-016",
+        "INC-017",
+        "INC-022",
+        "INC-029"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-008",
+        "INC-009",
+        "INC-011",
+        "INC-012",
+        "INC-023",
+        "INC-024",
+        "INC-025",
+        "INC-030"
+      ]
+    },
+    "graph_llama3.1-8b": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-005",
+        "INC-006",
+        "INC-009"
+      ],
+      "correct": [
+        "INC-008"
+      ]
+    },
+    "graph_llama3.2": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-018",
+        "INC-019",
+        "INC-020",
+        "INC-021",
+        "INC-026",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-005",
+        "INC-006",
+        "INC-008",
+        "INC-009",
+        "INC-013",
+        "INC-015",
+        "INC-017",
+        "INC-022",
+        "INC-024",
+        "INC-025",
+        "INC-029",
+        "INC-030"
+      ],
+      "correct": [
+        "INC-011",
+        "INC-012",
+        "INC-016",
+        "INC-023"
+      ]
+    },
+    "graph_llama3.2_heldout": {
+      "selection": [
+        "INC-003",
+        "INC-005",
+        "INC-009",
+        "INC-013",
+        "INC-015",
+        "INC-022"
+      ],
+      "missing_candidate": [
+        "INC-007",
+        "INC-018",
+        "INC-027"
+      ],
+      "correct": [
+        "INC-011"
+      ]
+    },
+    "graph_llama3.2_nopast": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-018",
+        "INC-019",
+        "INC-020",
+        "INC-021",
+        "INC-026",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-005",
+        "INC-006",
+        "INC-013",
+        "INC-015",
+        "INC-017",
+        "INC-024",
+        "INC-025",
+        "INC-029",
+        "INC-030"
+      ],
+      "correct": [
+        "INC-008",
+        "INC-009",
+        "INC-011",
+        "INC-012",
+        "INC-016",
+        "INC-022",
+        "INC-023"
+      ]
+    },
+    "graph_llama3.2_nopast_heldout": {
+      "selection": [
+        "INC-003",
+        "INC-005",
+        "INC-013",
+        "INC-015"
+      ],
+      "missing_candidate": [
+        "INC-007",
+        "INC-018",
+        "INC-027"
+      ],
+      "correct": [
+        "INC-009",
+        "INC-011",
+        "INC-022"
+      ]
+    },
+    "graph_qwen3-4b": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-002"
+      ],
+      "selection": [
+        "INC-003",
+        "INC-004",
+        "INC-006",
+        "INC-007"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-008",
+        "INC-009"
+      ]
+    }
+  },
+  "runs": {
+    "bm25-20-60": {
+      "metrics": {
+        "hit@1": 1,
+        "hit@3": 1,
+        "hit@5": 1,
+        "mrr@5": 1.0,
+        "recall@5": 1.0,
+        "ndcg@5": 1.0
+      },
+      "cases": [
+        {
+          "id": "H01",
+          "expected": [
+            "dns_resolution_failure"
+          ],
+          "top5": [
+            "dns_resolution_failure",
+            "third_party_api_outage",
+            "database_replication_lag",
+            "disk_space_full",
+            "database_deadlocks"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 27.56
+        },
+        {
+          "id": "H02",
+          "expected": [
+            "ssl_certificate_expiry"
+          ],
+          "top5": [
+            "ssl_certificate_expiry",
+            "expired_api_credentials",
+            "third_party_api_outage",
+            "high_api_latency",
+            "load_balancer_unhealthy_targets"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.47
+        },
+        {
+          "id": "H03",
+          "expected": [
+            "message_queue_backlog"
+          ],
+          "top5": [
+            "message_queue_backlog",
+            "disk_io_saturation",
+            "high_cpu_usage",
+            "log_pipeline_delay",
+            "redis_cache_cold_start"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.63
+        },
+        {
+          "id": "H04",
+          "expected": [
+            "disk_space_full"
+          ],
+          "top5": [
+            "disk_space_full",
+            "dns_resolution_failure",
+            "third_party_api_outage",
+            "message_queue_backlog",
+            "expired_api_credentials"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.05
+        },
+        {
+          "id": "H05",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "disk_io_saturation",
+            "expired_api_credentials",
+            "message_queue_backlog",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.84
+        },
+        {
+          "id": "H06",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "database_deadlocks",
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "expired_api_credentials",
+            "memory_leak"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.55
+        },
+        {
+          "id": "H07",
+          "expected": [
+            "rate_limit_429_spike"
+          ],
+          "top5": [
+            "rate_limit_429_spike",
+            "expired_api_credentials",
+            "high_api_latency",
+            "autoscaling_not_triggering",
+            "file_descriptor_exhaustion"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.55
+        },
+        {
+          "id": "H08",
+          "expected": [
+            "oom_killed_container",
+            "memory_leak"
+          ],
+          "top5": [
+            "oom_killed_container",
+            "memory_leak",
+            "pod_crashloopbackoff",
+            "failed_deployment",
+            "config_change_regression"
+          ],
+          "ranks": [
+            1,
+            2
+          ],
+          "ms": 0.43
+        },
+        {
+          "id": "H09",
+          "expected": [
+            "failed_deployment",
+            "pod_crashloopbackoff"
+          ],
+          "top5": [
+            "failed_deployment",
+            "pod_crashloopbackoff",
+            "expired_api_credentials",
+            "memory_leak",
+            "rate_limit_429_spike"
+          ],
+          "ranks": [
+            1,
+            2
+          ],
+          "ms": 0.49
+        },
+        {
+          "id": "H10",
+          "expected": [],
+          "top5": [
+            "load_balancer_unhealthy_targets",
+            "message_queue_backlog",
+            "memory_leak",
+            "disk_io_saturation",
+            "disk_space_full"
+          ],
+          "ranks": [],
+          "ms": 0.72
+        },
+        {
+          "id": "H11",
+          "expected": [],
+          "top5": [],
+          "ranks": [],
+          "ms": 0.0
+        },
+        {
+          "id": "H12",
+          "expected": [],
+          "top5": [
+            "redis_cache_cold_start",
+            "third_party_api_outage",
+            "dns_resolution_failure",
+            "db_connection_pool_exhausted",
+            "expired_api_credentials"
+          ],
+          "ranks": [],
+          "ms": 0.63
+        }
+      ]
+    }
+  }
+}

@@ -18,6 +18,9 @@
 4. Compare the start time of the slowdown with the deploy history.
 5. Check the cache hit rate.
 
+## Distinguishing evidence
+Compare p95 latency and upstream spans. Use this general guide when a more specific failure is unconfirmed.
+
 ## Fix
 - If a deploy caused it, roll back to the last known good version.
 - If the cache was cold, warm it and wait for the hit rate to recover.

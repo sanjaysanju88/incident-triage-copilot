@@ -19,6 +19,9 @@
 4. Compare the current DNS configuration with the previous version.
 5. Check the network segment or firewall configuration for DNS resolution.
 
+## Distinguishing evidence
+Look for NXDOMAIN, SERVFAIL or resolver timeout while a direct IP probe succeeds.
+
 ## Fix
 - Update the DNS server IP addresses to the latest version.
 - Restart the DNS server to apply changes.

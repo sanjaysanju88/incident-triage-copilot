@@ -8,6 +8,8 @@ Fix steps are always copied from a runbook file by code, never written by the mo
 Note: LangGraph re-runs a paused node from its first line when it resumes, so the
 gate contains nothing but the interrupt. The write action lives in its own node.
 """
+import time
+import uuid
 from langgraph.graph import END
 from langgraph.types import interrupt
 
@@ -15,7 +17,7 @@ from langgraph.types import interrupt
 def _describe(a: dict, runbook: str, steps: list[str], note: str = "") -> str:
     text = (f"Runbook: {runbook}\n"
             f"Root cause hypothesis: {a['root_cause_hypothesis']}\n"
-            "Evidence:\n" + "\n".join(f"- {e}" for e in a["evidence"]) + "\n"
+            "Evidence:\n" + "\n".join(f"- Log {i}: {e}" for i, e in zip(a.get("citations", []), a["evidence"])) + "\n"
             "Proposed fix:\n" + "\n".join(f"- {s}" for s in steps) + "\n"
             f"Model confidence: {a['confidence']} (answer valid: {a['valid']})")
     return (text + ("\n" + note if note else ""))[:2000]
@@ -39,7 +41,7 @@ def add_approval(g, call, items):
             description = _describe(a, a["chosen_runbook"], a["proposed_fix"])
         draft = {"incident_id": iid, "title": title[:120], "description": description,
                  "severity": state["alert"]["severity"]}
-        return {"ticket_draft": draft, "trace": _trace(state, "plan_ticket: draft ready")}
+        return {"review_id": uuid.uuid4().hex, "issued": time.time(), "ticket_draft": draft, "trace": _trace(state, "plan_ticket: draft ready")}
 
     def approval_gate(state) -> dict:
         a = state["analysis"]
@@ -77,12 +79,14 @@ def add_approval(g, call, items):
         if existing:                                    # never file the same incident twice
             return {"ticket": existing[0], "outcome": "already_filed",
                     "trace": _trace(state, f"file_ticket: {existing[0]['ticket_id']} already exists")}
-        raw = await call("create_ticket", **draft)
         try:
+            raw = await call("create_ticket", **draft)
             ticket = items(raw)[0]
+            if not ticket.get("ticket_id") or ticket.get("incident_id") != iid:
+                raise ValueError("Invalid ticket")
         except Exception:                               # the tool refused (for example bad severity)
             return {"outcome": "ticket_failed",
-                    "trace": _trace(state, f"file_ticket: tool refused the ticket: {str(raw)[:160]}")}
+                    "trace": _trace(state, "file_ticket: write unconfirmed, check ticket storage before retry")}
         return {"ticket": ticket, "outcome": "ticket_created",
                 "trace": _trace(state, f"file_ticket: created {ticket['ticket_id']}")}
 

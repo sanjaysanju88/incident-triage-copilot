@@ -18,6 +18,9 @@
 3. Inspect the service's code for any memory-intensive algorithms or functions.
 4. Check the service's dependency graph for any libraries or dependencies that hold onto memory unnecessarily.
 
+## Distinguishing evidence
+Check whether heap usage grows after successive full GC cycles under stable load.
+
 ## Fix
 - Review and optimize memory-intensive algorithms in the service code.
 - Implement a custom garbage collection mechanism to reduce memory leaks.

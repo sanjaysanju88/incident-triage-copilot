@@ -1,0 +1,14 @@
+[
+ ["H01","Resolver returns SERVFAIL for billing.internal. Database probe by IP succeeds.",["dns_resolution_failure"]],
+ ["H02","Upstream handshakes fail. TLS peer reports certificate expired yesterday.",["ssl_certificate_expiry"]],
+ ["H03","Worker queue depth rising. Producer rate 900/s, consumers drain 70/s. CPU 18%.",["message_queue_backlog"]],
+ ["H04","Checkout writes fail with no space left on device. /var capacity 100%.",["disk_space_full"]],
+ ["H05","Read replica replay lag 81 seconds. Primary returns the new order immediately.",["database_replication_lag"]],
+ ["H06","Database transaction aborted after deadlock detected. SQLSTATE 40P01.",["database_deadlocks"]],
+ ["H07","HTTP 429 and Retry-After on client requests. CPU and RAM steady.",["rate_limit_429_spike"]],
+ ["H08","Container repeatedly OOMKilled, exit 137, heap rises between collections.",["oom_killed_container","memory_leak"]],
+ ["H09","After rollout pods enter CrashLoopBackOff. Previous image starts normally.",["failed_deployment","pod_crashloopbackoff"]],
+ ["H10","Billing reports rounding discrepancy in invoice PDF. Service checks green.",[]],
+ ["H11","",[]],
+ ["H12","One client reports a timeout. Simultaneous independent probes disagree. No logs.",[]]
+]

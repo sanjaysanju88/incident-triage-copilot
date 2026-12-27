@@ -19,6 +19,9 @@
 4. Review the scaling strategy and adjust as needed.
 5. Check the service host and network for issues.
 
+## Distinguishing evidence
+Compare desired replicas against actual replicas and HPA scaling events. Look for missing metrics or a max replica limit.
+
 ## Fix
 - Review and adjust the monitoring threshold values.
 - Update the scaling policy to use the correct strategy.

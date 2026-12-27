@@ -18,6 +18,9 @@
 3. Check disk I/O scheduler configuration and adjust if necessary
 4. Monitor disk I/O stats for the last 24 hours
 
+## Distinguishing evidence
+Correlate elevated disk await, queue depth and iowait with normal free space.
+
 ## Fix
 - Increase the disk I/O buffer size
 - Adjust the disk I/O scheduler to prioritize read-heavy operations

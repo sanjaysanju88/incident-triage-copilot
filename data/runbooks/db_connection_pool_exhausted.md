@@ -17,6 +17,9 @@
 3. Compare the pool size setting with the number of running replicas.
 4. Check whether the problem began right after a deploy or config change.
 
+## Distinguishing evidence
+Check whether active connections reach pool size, idle connections reach zero and acquisition times out.
+
 ## Fix
 - Restart the affected service to release leaked connections (short-term relief).
 - Kill queries that have run longer than the agreed threshold.

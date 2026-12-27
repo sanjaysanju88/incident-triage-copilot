@@ -19,6 +19,9 @@
 4. Check for any recent changes to the log pipeline or its dependencies.
 5. Review the log pipeline's queue size and latency levels.
 
+## Distinguishing evidence
+Compare event timestamps with ingestion time and inspect collector buffers and dropped batches.
+
 ## Fix
 - Increase the log pipeline's processing capacity by adding more workers.
 - Optimize the log pipeline's configuration for better performance.

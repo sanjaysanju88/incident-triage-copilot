@@ -18,6 +18,9 @@
 3. Inspect rate limiting configuration and rules.
 4. Check for security vulnerabilities in code or dependencies.
 
+## Distinguishing evidence
+Confirm HTTP 429, Retry-After and request quota counters for the affected client.
+
 ## Fix
 1. Increase rate limiting quotas for affected endpoints.
 2. Implement a temporary rate limiting cap to prevent abuse.

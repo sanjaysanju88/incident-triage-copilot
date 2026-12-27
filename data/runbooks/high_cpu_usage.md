@@ -17,6 +17,9 @@
 3. Check the service's configuration and tuning settings.
 4. Inspect the service's code for potential performance bottlenecks.
 
+## Distinguishing evidence
+Look for sustained CPU saturation, throttling and a growing runnable queue.
+
 ## Fix
 - Optimize or refactor the slow or inefficient algorithm.
 - Roll back to the last known good version if a recent deploy caused the issue.

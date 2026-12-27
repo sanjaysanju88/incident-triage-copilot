@@ -17,6 +17,9 @@
 3. Check whether log rotation is configured and running.
 4. Check how fast usage has grown over the last 24 hours.
 
+## Distinguishing evidence
+Check ENOSPC, no space left on device, filesystem free bytes and available inodes.
+
 ## Fix
 - Compress or delete old logs that are past the retention period.
 - Remove stale temporary files and old artifacts.

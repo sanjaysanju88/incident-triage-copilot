@@ -10,6 +10,7 @@ Run directly (stdio transport):
     python -m src.mcp_servers.tickets_server
 """
 import json
+from src.controls import exclusive
 import os
 import re
 from datetime import datetime, timezone
@@ -137,6 +138,10 @@ def create_ticket(incident_id: str, title: str, description: str, severity: str)
     if conn is not None:
         try:
             with conn:
+                conn.execute("SELECT pg_advisory_xact_lock(7094, %s)", (int(incident_id[4:]),))
+                row = conn.execute("SELECT ticket_id, incident_id, title, description, severity, status, created_at FROM tickets WHERE incident_id=%s LIMIT 1", (incident_id,)).fetchone()
+                if row:
+                    return dict(zip("ticket_id incident_id title description severity status created_at".split(), row))
                 next_id = conn.execute(
                     "SELECT nextval(pg_get_serial_sequence('tickets', 'id'))"
                 ).fetchone()[0]
@@ -159,7 +164,15 @@ def create_ticket(incident_id: str, title: str, description: str, severity: str)
             conn.close()
         return ticket
 
+    with exclusive(str(TICKET_FILE) + ".lock"):
+        return _append(incident_id, title, description, severity, created_at)
+
+
+def _append(incident_id, title, description, severity, created_at):
     tickets = _read_tickets()
+    for existing in tickets:
+        if existing["incident_id"] == incident_id:
+            return existing
     ticket = {
         "ticket_id": f"TCK-{len(tickets) + 1:03}",
         "incident_id": incident_id,
@@ -171,7 +184,9 @@ def create_ticket(incident_id: str, title: str, description: str, severity: str)
     }
     tickets.append(ticket)
     TICKET_FILE.parent.mkdir(parents=True, exist_ok=True)
-    TICKET_FILE.write_text(json.dumps(tickets, indent=2), encoding="utf-8")
+    temp = TICKET_FILE.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(tickets, indent=2), encoding="utf-8")
+    temp.replace(TICKET_FILE)
     return ticket
 
 

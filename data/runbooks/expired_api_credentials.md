@@ -18,6 +18,9 @@
 4. Check the user or service configuration for new credentials.
 5. Review the credential rotation schedule.
 
+## Distinguishing evidence
+Check for expired token, invalid_client or authentication failures immediately after credential expiration.
+
 ## Fix
 - Update the API credentials in the credential store.
 - Reset or rotate the affected passwords or tokens.

@@ -19,6 +19,9 @@
 4. Monitor CPU and memory usage on the database hosts.
 5. Check disk space and log rotation configuration.
 
+## Distinguishing evidence
+Check slow query logs, execution plans and rows scanned for a specific database statement.
+
 ## Fix
 - Reindex tables to improve query performance.
 - Optimize SQL queries or code paths using profiling tools.

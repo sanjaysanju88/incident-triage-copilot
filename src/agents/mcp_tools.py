@@ -20,7 +20,8 @@ def _server(module: str) -> dict:
         "command": sys.executable,
         "args": ["-m", f"src.mcp_servers.{module}"],
         "cwd": str(ROOT),
-        "env": dict(os.environ),
+        "env": {**{k: v for k, v in os.environ.items() if k not in ("TRIAGE_USERS", "UI_PASSWORD")},
+                "PYTHON_DOTENV_DISABLED": "1"},
     }
 
 

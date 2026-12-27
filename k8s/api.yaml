@@ -20,6 +20,12 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
+          env:
+            - name: TRIAGE_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: triage-access
+                  key: users
           envFrom:
             - configMapRef:
                 name: agentic-ops-config

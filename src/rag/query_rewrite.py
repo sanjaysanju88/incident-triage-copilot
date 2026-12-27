@@ -26,7 +26,10 @@ def _load_cache() -> dict:
 
 
 def rewrite_query(text: str) -> str:
-    cache = _load_cache()
+    if os.getenv("REWRITE_CACHE_ENABLED") != "1":
+        cache = {}
+    else:
+        cache = _load_cache()
     if text in cache:
         return cache[text]
 
@@ -51,6 +54,8 @@ DETAILS: <2 sentences>"""
     out = reply_text(llm.invoke(prompt).content)   # Gemini returns a list of blocks, Ollama a string
     out = re.sub(r"<think>.*?</think>", "", out, flags=re.DOTALL).strip()
 
+    if os.getenv("REWRITE_CACHE_ENABLED") != "1":
+        return out
     cache[text] = out
     try:
         CACHE.parent.mkdir(parents=True, exist_ok=True)

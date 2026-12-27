@@ -18,6 +18,9 @@
 3. Inspect the node's resources (CPU, memory, network) to ensure they meet the pod's requirements.
 4. Check the Kubernetes network for connectivity issues.
 
+## Distinguishing evidence
+Check restart count, CrashLoopBackOff and previous container logs for repeated startup failures.
+
 ## Fix
 - Update the image to a newer version with a working pull policy.
 - Check the service or deployment configuration for any deletion or update issues.

@@ -18,6 +18,9 @@
 3. Inspect the configuration files and environment variables.
 4. Check the build artifacts and dependencies.
 
+## Distinguishing evidence
+Compare canary errors with the previous image and check rollout status and readiness failures.
+
 ## Fix
 - Review the deployment script for errors.
 - Check the build artifacts for missing dependencies.

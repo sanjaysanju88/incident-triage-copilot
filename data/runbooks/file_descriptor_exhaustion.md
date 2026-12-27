@@ -17,6 +17,9 @@
 3. Check the socket reuse strategy using `netstat -an`.
 4. Inspect the application's code for potential file descriptor leaks.
 
+## Distinguishing evidence
+Check EMFILE, too many open files and open file descriptors against the process limit.
+
 ## Fix
 - Increase the maximum number of file descriptors allowed per process.
 - Implement a socket reuse strategy to reduce the number of new sockets created.

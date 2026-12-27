@@ -4,6 +4,8 @@ The graph fixes the PROCESS (what is fetched and read, in what order).
 The model only makes one judgment call, in `analyze`.
 """
 import asyncio
+import os
+from src.controls import measured
 import json
 import re
 
@@ -33,7 +35,7 @@ def _parse_json(text: str):
     try:
         return json.loads(text)
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Expected JSON from MCP tool, got: {text[:300]!r}") from exc
+        raise RuntimeError("Invalid MCP JSON") from exc
 
 
 def _one(result) -> dict:
@@ -108,10 +110,11 @@ def check_answer(text: str, names: list[str], logs: list[str],
     if sum(n in got["COMPARISON"] for n in names) < 2:
         problems.append("COMPARISON must name at least two candidate runbooks")
 
-    joined = " ".join(" ".join(l.split()) for l in logs)
     evidence = _split_list(got["EVIDENCE"])
-    grounded = [e for e in evidence if " ".join(e.split()) in joined]
-    if not grounded:
+    sources = {" ".join(_cause_logs([line])[0].split()): i
+               for i, line in enumerate(logs, 1) if " ALERT " not in line and line.strip()}
+    grounded = [" ".join(e.split()) for e in evidence if " ".join(e.split()) in sources]
+    if not grounded or len(grounded) != len(evidence):
         problems.append("EVIDENCE must be log lines copied exactly from the LOG LINES section")
 
     if is_none:
@@ -131,7 +134,16 @@ def check_answer(text: str, names: list[str], logs: list[str],
 
     data = analysis.model_dump()
     data["grounded_evidence"] = f"{len(grounded)}/{len(evidence)}"
+    data["citations"] = [sources[e] for e in grounded]
     data["declined"] = is_none
+    if not is_none and runbook in names:
+        def terms(value):
+            return set(re.findall(r"[a-z]{4,}", value.lower())) - {
+                "from", "with", "that", "this", "when", "have", "after", "service", "error", "usage"}
+        diagnostic = runbooks[runbook].split("## Fix")[0]
+        data["support_terms"] = sorted(terms(" ".join(grounded)) & terms(diagnostic))
+        if not data["support_terms"] or not _fix_steps(runbooks[runbook]):
+            problems.append("Insufficient diagnostic overlap or missing Fix section")
     return data, problems
 
 
@@ -140,13 +152,20 @@ def _step(state: IncidentState, text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------- graph
+def manual(problems):
+    return dict(comparison="", chosen_runbook="NONE", root_cause_hypothesis="Insufficient evidence",
+                evidence=[], citations=[], proposed_fix=["Escalate for manual investigation."],
+                confidence="low", grounded_evidence="0/0", declined=True, valid=False, problems=problems)
+
+
 def build_graph(tools: list, llm, rewrite=None, use_past=True, approval=False, checkpointer=None):
     """rewrite: optional function(text) -> str that adds likely failure types to a query.
     use_past: set False to hide past incidents (they can contain near-duplicates of the test case)."""
     by_name = {t.name: t for t in tools}
 
     async def call(name: str, **args):
-        return await by_name[name].ainvoke(args)
+        return await measured(name, lambda: by_name[name].ainvoke(args),
+                              float(os.getenv("TOOL_TIMEOUT", "45")), int(name != "create_ticket"))
 
     async def gather(state: IncidentState) -> dict:
         iid = state["incident_id"]
@@ -163,14 +182,24 @@ def build_graph(tools: list, llm, rewrite=None, use_past=True, approval=False, c
         previous = state.get("analysis")
 
         queries = [base]
-        if rewrite:        # an LLM names likely failure types; this widens recall
-            queries.append(base + "\n" + await asyncio.to_thread(rewrite, base))
+        if rewrite and base.strip():        # an LLM names likely failure types; this widens recall
+            try:
+                expansion = await measured("rewrite", lambda: asyncio.to_thread(rewrite, base), 60)
+                if expansion:
+                    queries.append(base + "\n" + expansion)
+            except Exception:
+                pass  # optional expansion; measured() records the failure
         if previous:       # retry: also search with what the model suspected
             queries.append(base + "\n" + previous["root_cause_hypothesis"])
 
-        rankings = []
+        rankings, matches = [], {}
         for q in queries:
+            if not q.strip():
+                rankings.append([])
+                continue
             hits = _items(await call("search_runbooks", query=q, limit=N_CANDIDATES))
+            for hit in hits:
+                matches.setdefault(hit["runbook"], hit)
             rankings.append([h["runbook"] for h in hits])
 
         names: list[str] = []                       # round-robin merge, no duplicates
@@ -179,17 +208,20 @@ def build_graph(tools: list, llm, rewrite=None, use_past=True, approval=False, c
                 if rank < len(r) and r[rank] not in names:
                     names.append(r[rank])
         names = names[:N_CANDIDATES]
-        if previous and previous["chosen_runbook"] != "NONE" and previous["chosen_runbook"] not in names:
+        if previous and previous["chosen_runbook"] in state.get("runbooks", {}) and previous["chosen_runbook"] not in names:
             names.append(previous["chosen_runbook"])  # never drop the earlier favourite
         runbooks = {n: _texts(await call("get_runbook", runbook_name=n))[0] for n in names}
 
         past = _items(await call("search_past_incidents", query=symptom,
-                                 current_incident_id=iid, limit=3)) if use_past else []
-        return {"candidates": names, "runbooks": runbooks, "past_incidents": past,
+                                 current_incident_id=iid, limit=3)) if use_past and symptom.strip() else []
+        return {"matches": {k: matches.get(k, {}) for k in names}, "candidates": names, "runbooks": runbooks, "past_incidents": past,
                 "trace": _step(state, f"retrieve ({len(queries)} queries): read runbooks {names}")}
 
     async def analyze(state: IncidentState) -> dict:
         names = state["candidates"]
+        if not names or not _cause_logs(state["logs"]):
+            return {"attempts": MAX_ATTEMPTS, "analysis": manual(["Missing logs or candidates"]),
+                    "trace": _step(state, "analyze: missing evidence")}
         runbook_block = "\n\n".join(f"=== RUNBOOK: {n} ===\n{t}" for n, t in state["runbooks"].items())
         past_block = "\n".join(f"- {p['incident_id']}: root cause: {p['root_cause']}"
                                for p in state["past_incidents"]) or "none"
@@ -223,7 +255,8 @@ Rules:
 
         data, problems, feedback = None, ["no attempt"], ""
         for _ in range(2):                           # one re-ask with specific feedback
-            reply = await llm.ainvoke(prompt + feedback)
+            reply = await measured("analysis." + type(llm).__name__,
+                                   lambda: llm.ainvoke(prompt + feedback), 90, 1)
             text = reply_text(reply.content)
             data, problems = check_answer(text, names, state["logs"], state["runbooks"])
             if data and not problems:
@@ -236,9 +269,9 @@ Rules:
                     "grounded_evidence": "0/0", "declined": False}
         data["valid"] = not problems
         data["problems"] = problems
-        if problems:
-            data["confidence"] = "low"
         attempts = state.get("attempts", 0) + 1
+        if problems or (data["confidence"] == "low" and attempts >= MAX_ATTEMPTS):
+            data = manual(problems or ["Low confidence after retry"])
         return {"analysis": data, "attempts": attempts,
                 "trace": _step(state, f"analyze #{attempts}: {data['chosen_runbook']} ({data['confidence']})")}
 

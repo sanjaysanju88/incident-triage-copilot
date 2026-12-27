@@ -39,6 +39,8 @@ def get_chat_model(num_ctx: int = 8192, num_predict: int | None = None):
         kwargs = {"model": model, "temperature": 0, "num_ctx": num_ctx}
         if num_predict is not None:
             kwargs["num_predict"] = num_predict
+        if os.getenv("OLLAMA_CPU_ONLY") == "1":
+            kwargs["num_gpu"] = 0
         if "qwen3" in model:
             kwargs["reasoning"] = False
         base_url = os.getenv("OLLAMA_HOST") or os.getenv("OLLAMA_BASE_URL")

@@ -19,6 +19,9 @@
 4. Verify that the message queue is properly configured and scaled for the workload.
 5. Check the network connectivity and message queue endpoints for any issues.
 
+## Distinguishing evidence
+Compare queue depth, oldest message age and consumer lag against the producer rate.
+
 ## Fix
 - Increase the message queue size to accommodate the increased volume.
 - Review and fix any code issues that may be causing message processing delays.

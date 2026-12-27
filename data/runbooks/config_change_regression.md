@@ -20,6 +20,9 @@
 4. Check caching mechanisms are correctly implemented.
 5. Review changes to dependencies or libraries.
 
+## Distinguishing evidence
+Check whether failures started at a configuration revision and affect only instances using the changed setting.
+
 ## Fix
 - Roll back database schema changes to a known good version.
 - Disable caching mechanisms until issues are resolved.

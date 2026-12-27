@@ -19,6 +19,9 @@
 4. Verify replication lag threshold settings.
 5. Check replication queue length on the primary database.
 
+## Distinguishing evidence
+Compare primary commit position with replica replay position and replication_lag. Check stale reads on replicas.
+
 ## Fix
 - Check and resolve network issues.
 - Increase resources on the primary database.

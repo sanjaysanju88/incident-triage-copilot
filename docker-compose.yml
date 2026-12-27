@@ -8,8 +8,11 @@ services:
     ports:
       - "8000:8000"
     environment:
+      TRIAGE_USERS: ${TRIAGE_USERS:?Configure personal tokens}
+      SEARCH_MODE: ${SEARCH_MODE:-hybrid}
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       EMBED_PROVIDER: ${EMBED_PROVIDER:-}
+      OLLAMA_CPU_ONLY: ${OLLAMA_CPU_ONLY:-0}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
       EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}

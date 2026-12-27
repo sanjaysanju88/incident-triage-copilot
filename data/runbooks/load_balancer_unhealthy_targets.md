@@ -19,6 +19,9 @@
 4. Verify the health check configuration and ensure it matches the service's status.
 5. Check the load balancer's configuration for any issues or updates.
 
+## Distinguishing evidence
+Compare target health and failed load balancer health checks with direct backend responses.
+
 ## Fix
 - Restart the unhealthy service instance.
 - Check the service instance's logs for errors and resolve them.

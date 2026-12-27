@@ -18,6 +18,9 @@
 3. Check the certificate store for any errors or warnings.
 4. Review the certificate configuration and renewal settings.
 
+## Distinguishing evidence
+Check TLS handshake errors and the certificate validity dates on the endpoint serving traffic.
+
 ## Fix
 - Update the certificate expiration date to a reasonable future date.
 - Retry the certificate renewal attempt using a different CA or method.

@@ -19,6 +19,9 @@
 4. Check the performance metrics (e.g., p95 latency) to identify any spikes.
 5. Check the Redis instance's startup time and warm-up period.
 
+## Distinguishing evidence
+Look for a sudden Redis cache miss spike after restart with increased origin traffic.
+
 ## Fix
 - Run `redisadmin flushall` to clear the cache.
 - Run `redisadmin flushdb` to clear the database.

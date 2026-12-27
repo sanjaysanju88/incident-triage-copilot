@@ -1,0 +1,1764 @@
+{
+  "data": "f82707506c47ba895fb11d29f99328ec72e65c8b5e8713b8fa81bbd061b553ec",
+  "code": "1ac72030818f93393cd9d8b056998a8fa6a4061c50b47711a131f71072716e11",
+  "config": {
+    "EMBED_PROVIDER": null,
+    "EMBED_MODEL": null,
+    "GEMINI_EMBED_MODEL": null,
+    "LLM_PROVIDER": null,
+    "OLLAMA_MODEL": null,
+    "GEMINI_MODEL": null
+  },
+  "missing_fix": [],
+  "review": {
+    "INC-001": "Review evidence manually. No exact label token in cause logs.",
+    "INC-002": "Review evidence manually. No exact label token in cause logs.",
+    "INC-003": "Review evidence manually. No exact label token in cause logs.",
+    "INC-006": "Review evidence manually. No exact label token in cause logs.",
+    "INC-007": "Review evidence manually. No exact label token in cause logs.",
+    "INC-010": "Review evidence manually. No exact label token in cause logs.",
+    "INC-012": "Review evidence manually. No exact label token in cause logs.",
+    "INC-014": "Review evidence manually. No exact label token in cause logs.",
+    "INC-015": "Review evidence manually. No exact label token in cause logs.",
+    "INC-016": "Review evidence manually. No exact label token in cause logs.",
+    "INC-017": "Review evidence manually. No exact label token in cause logs.",
+    "INC-018": "Review evidence manually. No exact label token in cause logs.",
+    "INC-019": "Review evidence manually. No exact label token in cause logs.",
+    "INC-020": "Review evidence manually. No exact label token in cause logs.",
+    "INC-026": "Review evidence manually. No exact label token in cause logs.",
+    "INC-027": "Review evidence manually. No exact label token in cause logs.",
+    "INC-028": "Review evidence manually. No exact label token in cause logs."
+  },
+  "historical": {
+    "graph_gemini-3.5-flash-lite": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-003",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-017",
+        "INC-019",
+        "INC-021",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-004",
+        "INC-009",
+        "INC-015",
+        "INC-016",
+        "INC-018",
+        "INC-020",
+        "INC-025",
+        "INC-026",
+        "INC-029"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-006",
+        "INC-008",
+        "INC-011",
+        "INC-012",
+        "INC-013",
+        "INC-022",
+        "INC-023",
+        "INC-024",
+        "INC-030"
+      ]
+    },
+    "graph_gemini-3.5-flash-lite_heldout": {
+      "missing_candidate": [
+        "INC-003",
+        "INC-007",
+        "INC-027"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-009",
+        "INC-011",
+        "INC-022"
+      ],
+      "selection": [
+        "INC-013",
+        "INC-015",
+        "INC-018"
+      ]
+    },
+    "graph_gemini-3.5-flash-lite_nopast": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-018",
+        "INC-019",
+        "INC-020",
+        "INC-021",
+        "INC-026",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-006",
+        "INC-013",
+        "INC-015",
+        "INC-016",
+        "INC-017",
+        "INC-022",
+        "INC-029"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-008",
+        "INC-009",
+        "INC-011",
+        "INC-012",
+        "INC-023",
+        "INC-024",
+        "INC-025",
+        "INC-030"
+      ]
+    },
+    "graph_llama3.1-8b": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-005",
+        "INC-006",
+        "INC-009"
+      ],
+      "correct": [
+        "INC-008"
+      ]
+    },
+    "graph_llama3.2": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-018",
+        "INC-019",
+        "INC-020",
+        "INC-021",
+        "INC-026",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-005",
+        "INC-006",
+        "INC-008",
+        "INC-009",
+        "INC-013",
+        "INC-015",
+        "INC-017",
+        "INC-022",
+        "INC-024",
+        "INC-025",
+        "INC-029",
+        "INC-030"
+      ],
+      "correct": [
+        "INC-011",
+        "INC-012",
+        "INC-016",
+        "INC-023"
+      ]
+    },
+    "graph_llama3.2_heldout": {
+      "selection": [
+        "INC-003",
+        "INC-005",
+        "INC-009",
+        "INC-013",
+        "INC-015",
+        "INC-022"
+      ],
+      "missing_candidate": [
+        "INC-007",
+        "INC-018",
+        "INC-027"
+      ],
+      "correct": [
+        "INC-011"
+      ]
+    },
+    "graph_llama3.2_nopast": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-007",
+        "INC-010",
+        "INC-014",
+        "INC-018",
+        "INC-019",
+        "INC-020",
+        "INC-021",
+        "INC-026",
+        "INC-027",
+        "INC-028"
+      ],
+      "selection": [
+        "INC-002",
+        "INC-003",
+        "INC-004",
+        "INC-005",
+        "INC-006",
+        "INC-013",
+        "INC-015",
+        "INC-017",
+        "INC-024",
+        "INC-025",
+        "INC-029",
+        "INC-030"
+      ],
+      "correct": [
+        "INC-008",
+        "INC-009",
+        "INC-011",
+        "INC-012",
+        "INC-016",
+        "INC-022",
+        "INC-023"
+      ]
+    },
+    "graph_llama3.2_nopast_heldout": {
+      "selection": [
+        "INC-003",
+        "INC-005",
+        "INC-013",
+        "INC-015"
+      ],
+      "missing_candidate": [
+        "INC-007",
+        "INC-018",
+        "INC-027"
+      ],
+      "correct": [
+        "INC-009",
+        "INC-011",
+        "INC-022"
+      ]
+    },
+    "graph_qwen3-4b": {
+      "missing_candidate": [
+        "INC-001",
+        "INC-002"
+      ],
+      "selection": [
+        "INC-003",
+        "INC-004",
+        "INC-006",
+        "INC-007"
+      ],
+      "correct": [
+        "INC-005",
+        "INC-008",
+        "INC-009"
+      ]
+    }
+  },
+  "runs": {
+    "bm25-20-60": {
+      "metrics": {
+        "hit@1": 0.3,
+        "hit@3": 0.5333,
+        "hit@5": 0.5667,
+        "mrr@5": 0.4122,
+        "recall@5": 0.5667,
+        "ndcg@5": 0.4514
+      },
+      "cases": [
+        {
+          "id": "INC-001",
+          "expected": [
+            "autoscaling_not_triggering"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "expired_api_credentials",
+            "load_balancer_unhealthy_targets",
+            "third_party_api_outage"
+          ],
+          "ranks": [],
+          "ms": 13.0
+        },
+        {
+          "id": "INC-002",
+          "expected": [
+            "config_change_regression"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "redis_cache_cold_start",
+            "high_api_latency",
+            "log_pipeline_delay",
+            "autoscaling_not_triggering"
+          ],
+          "ranks": [],
+          "ms": 0.84
+        },
+        {
+          "id": "INC-003",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "slow_database_queries",
+            "high_api_latency",
+            "memory_leak",
+            "db_connection_pool_exhausted",
+            "expired_api_credentials"
+          ],
+          "ranks": [],
+          "ms": 0.77
+        },
+        {
+          "id": "INC-004",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "db_connection_pool_exhausted",
+            "message_queue_backlog",
+            "third_party_api_outage",
+            "expired_api_credentials"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.86
+        },
+        {
+          "id": "INC-005",
+          "expected": [
+            "db_connection_pool_exhausted"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "memory_leak",
+            "autoscaling_not_triggering",
+            "high_api_latency",
+            "database_deadlocks"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.83
+        },
+        {
+          "id": "INC-006",
+          "expected": [
+            "disk_io_saturation"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "high_cpu_usage",
+            "disk_space_full",
+            "log_pipeline_delay"
+          ],
+          "ranks": [],
+          "ms": 1.02
+        },
+        {
+          "id": "INC-007",
+          "expected": [
+            "disk_space_full"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "database_replication_lag",
+            "slow_database_queries",
+            "third_party_api_outage",
+            "config_change_regression"
+          ],
+          "ranks": [],
+          "ms": 1.0
+        },
+        {
+          "id": "INC-008",
+          "expected": [
+            "dns_resolution_failure"
+          ],
+          "top5": [
+            "dns_resolution_failure",
+            "expired_api_credentials",
+            "third_party_api_outage",
+            "redis_cache_cold_start",
+            "network_packet_loss"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.15
+        },
+        {
+          "id": "INC-009",
+          "expected": [
+            "expired_api_credentials"
+          ],
+          "top5": [
+            "expired_api_credentials",
+            "high_api_latency",
+            "redis_cache_cold_start",
+            "slow_database_queries",
+            "third_party_api_outage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.91
+        },
+        {
+          "id": "INC-010",
+          "expected": [
+            "failed_deployment"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "config_change_regression",
+            "third_party_api_outage",
+            "high_cpu_usage"
+          ],
+          "ranks": [],
+          "ms": 0.7
+        },
+        {
+          "id": "INC-011",
+          "expected": [
+            "file_descriptor_exhaustion"
+          ],
+          "top5": [
+            "network_packet_loss",
+            "file_descriptor_exhaustion",
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "high_cpu_usage"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.59
+        },
+        {
+          "id": "INC-012",
+          "expected": [
+            "high_api_latency"
+          ],
+          "top5": [
+            "high_api_latency",
+            "third_party_api_outage",
+            "network_packet_loss",
+            "memory_leak",
+            "log_pipeline_delay"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.71
+        },
+        {
+          "id": "INC-013",
+          "expected": [
+            "high_cpu_usage"
+          ],
+          "top5": [
+            "disk_space_full",
+            "high_cpu_usage",
+            "config_change_regression",
+            "db_connection_pool_exhausted",
+            "memory_leak"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.89
+        },
+        {
+          "id": "INC-014",
+          "expected": [
+            "load_balancer_unhealthy_targets"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_api_latency",
+            "config_change_regression",
+            "slow_database_queries",
+            "high_cpu_usage"
+          ],
+          "ranks": [],
+          "ms": 0.68
+        },
+        {
+          "id": "INC-015",
+          "expected": [
+            "log_pipeline_delay"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "log_pipeline_delay",
+            "db_connection_pool_exhausted",
+            "autoscaling_not_triggering",
+            "memory_leak"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.8
+        },
+        {
+          "id": "INC-016",
+          "expected": [
+            "memory_leak"
+          ],
+          "top5": [
+            "disk_space_full",
+            "oom_killed_container",
+            "pod_crashloopbackoff",
+            "db_connection_pool_exhausted",
+            "high_api_latency"
+          ],
+          "ranks": [],
+          "ms": 1.19
+        },
+        {
+          "id": "INC-017",
+          "expected": [
+            "message_queue_backlog"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "load_balancer_unhealthy_targets",
+            "oom_killed_container",
+            "config_change_regression",
+            "log_pipeline_delay"
+          ],
+          "ranks": [],
+          "ms": 0.81
+        },
+        {
+          "id": "INC-018",
+          "expected": [
+            "network_packet_loss"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "high_api_latency",
+            "network_packet_loss",
+            "memory_leak",
+            "pod_crashloopbackoff"
+          ],
+          "ranks": [
+            3
+          ],
+          "ms": 0.77
+        },
+        {
+          "id": "INC-019",
+          "expected": [
+            "oom_killed_container"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "slow_database_queries",
+            "high_api_latency",
+            "config_change_regression",
+            "redis_cache_cold_start"
+          ],
+          "ranks": [],
+          "ms": 0.92
+        },
+        {
+          "id": "INC-020",
+          "expected": [
+            "pod_crashloopbackoff"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_cpu_usage",
+            "config_change_regression",
+            "slow_database_queries",
+            "high_api_latency"
+          ],
+          "ranks": [],
+          "ms": 0.69
+        },
+        {
+          "id": "INC-021",
+          "expected": [
+            "rate_limit_429_spike"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "slow_database_queries",
+            "oom_killed_container",
+            "rate_limit_429_spike"
+          ],
+          "ranks": [
+            5
+          ],
+          "ms": 0.72
+        },
+        {
+          "id": "INC-022",
+          "expected": [
+            "redis_cache_cold_start"
+          ],
+          "top5": [
+            "rate_limit_429_spike",
+            "redis_cache_cold_start",
+            "high_cpu_usage",
+            "slow_database_queries",
+            "expired_api_credentials"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.83
+        },
+        {
+          "id": "INC-023",
+          "expected": [
+            "slow_database_queries"
+          ],
+          "top5": [
+            "high_api_latency",
+            "slow_database_queries",
+            "high_cpu_usage",
+            "load_balancer_unhealthy_targets",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.81
+        },
+        {
+          "id": "INC-024",
+          "expected": [
+            "ssl_certificate_expiry"
+          ],
+          "top5": [
+            "ssl_certificate_expiry",
+            "high_api_latency",
+            "expired_api_credentials",
+            "network_packet_loss",
+            "dns_resolution_failure"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.95
+        },
+        {
+          "id": "INC-025",
+          "expected": [
+            "third_party_api_outage"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_api_latency",
+            "config_change_regression",
+            "expired_api_credentials",
+            "slow_database_queries"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.69
+        },
+        {
+          "id": "INC-026",
+          "expected": [
+            "autoscaling_not_triggering"
+          ],
+          "top5": [
+            "expired_api_credentials",
+            "db_connection_pool_exhausted",
+            "autoscaling_not_triggering",
+            "high_cpu_usage",
+            "network_packet_loss"
+          ],
+          "ranks": [
+            3
+          ],
+          "ms": 0.82
+        },
+        {
+          "id": "INC-027",
+          "expected": [
+            "config_change_regression"
+          ],
+          "top5": [
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "failed_deployment",
+            "pod_crashloopbackoff"
+          ],
+          "ranks": [],
+          "ms": 0.76
+        },
+        {
+          "id": "INC-028",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "memory_leak",
+            "db_connection_pool_exhausted",
+            "network_packet_loss",
+            "high_api_latency",
+            "load_balancer_unhealthy_targets"
+          ],
+          "ranks": [],
+          "ms": 0.63
+        },
+        {
+          "id": "INC-029",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "high_api_latency",
+            "config_change_regression",
+            "memory_leak",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.06
+        },
+        {
+          "id": "INC-030",
+          "expected": [
+            "db_connection_pool_exhausted"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "rate_limit_429_spike",
+            "high_api_latency",
+            "high_cpu_usage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.67
+        }
+      ]
+    },
+    "bm25-10-60": {
+      "metrics": {
+        "hit@1": 0.3,
+        "hit@3": 0.5333,
+        "hit@5": 0.5667,
+        "mrr@5": 0.4122,
+        "recall@5": 0.5667,
+        "ndcg@5": 0.4514
+      },
+      "cases": [
+        {
+          "id": "INC-001",
+          "expected": [
+            "autoscaling_not_triggering"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "expired_api_credentials",
+            "load_balancer_unhealthy_targets",
+            "third_party_api_outage"
+          ],
+          "ranks": [],
+          "ms": 0.78
+        },
+        {
+          "id": "INC-002",
+          "expected": [
+            "config_change_regression"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "redis_cache_cold_start",
+            "high_api_latency",
+            "log_pipeline_delay",
+            "autoscaling_not_triggering"
+          ],
+          "ranks": [],
+          "ms": 0.78
+        },
+        {
+          "id": "INC-003",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "slow_database_queries",
+            "high_api_latency",
+            "memory_leak",
+            "db_connection_pool_exhausted",
+            "expired_api_credentials"
+          ],
+          "ranks": [],
+          "ms": 0.69
+        },
+        {
+          "id": "INC-004",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "db_connection_pool_exhausted",
+            "message_queue_backlog",
+            "third_party_api_outage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.29
+        },
+        {
+          "id": "INC-005",
+          "expected": [
+            "db_connection_pool_exhausted"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "memory_leak",
+            "autoscaling_not_triggering",
+            "high_api_latency",
+            "database_deadlocks"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.31
+        },
+        {
+          "id": "INC-006",
+          "expected": [
+            "disk_io_saturation"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "high_cpu_usage",
+            "disk_space_full",
+            "log_pipeline_delay"
+          ],
+          "ranks": [],
+          "ms": 1.25
+        },
+        {
+          "id": "INC-007",
+          "expected": [
+            "disk_space_full"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "database_replication_lag",
+            "slow_database_queries",
+            "third_party_api_outage",
+            "config_change_regression"
+          ],
+          "ranks": [],
+          "ms": 0.98
+        },
+        {
+          "id": "INC-008",
+          "expected": [
+            "dns_resolution_failure"
+          ],
+          "top5": [
+            "dns_resolution_failure",
+            "expired_api_credentials",
+            "third_party_api_outage",
+            "redis_cache_cold_start",
+            "network_packet_loss"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.11
+        },
+        {
+          "id": "INC-009",
+          "expected": [
+            "expired_api_credentials"
+          ],
+          "top5": [
+            "expired_api_credentials",
+            "high_api_latency",
+            "redis_cache_cold_start",
+            "slow_database_queries",
+            "third_party_api_outage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.92
+        },
+        {
+          "id": "INC-010",
+          "expected": [
+            "failed_deployment"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "config_change_regression",
+            "third_party_api_outage",
+            "high_cpu_usage"
+          ],
+          "ranks": [],
+          "ms": 0.74
+        },
+        {
+          "id": "INC-011",
+          "expected": [
+            "file_descriptor_exhaustion"
+          ],
+          "top5": [
+            "network_packet_loss",
+            "file_descriptor_exhaustion",
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "high_cpu_usage"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.63
+        },
+        {
+          "id": "INC-012",
+          "expected": [
+            "high_api_latency"
+          ],
+          "top5": [
+            "high_api_latency",
+            "third_party_api_outage",
+            "network_packet_loss",
+            "memory_leak",
+            "log_pipeline_delay"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.74
+        },
+        {
+          "id": "INC-013",
+          "expected": [
+            "high_cpu_usage"
+          ],
+          "top5": [
+            "disk_space_full",
+            "high_cpu_usage",
+            "config_change_regression",
+            "db_connection_pool_exhausted",
+            "memory_leak"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.91
+        },
+        {
+          "id": "INC-014",
+          "expected": [
+            "load_balancer_unhealthy_targets"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_api_latency",
+            "config_change_regression",
+            "slow_database_queries",
+            "high_cpu_usage"
+          ],
+          "ranks": [],
+          "ms": 0.72
+        },
+        {
+          "id": "INC-015",
+          "expected": [
+            "log_pipeline_delay"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "log_pipeline_delay",
+            "db_connection_pool_exhausted",
+            "autoscaling_not_triggering",
+            "memory_leak"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.55
+        },
+        {
+          "id": "INC-016",
+          "expected": [
+            "memory_leak"
+          ],
+          "top5": [
+            "disk_space_full",
+            "oom_killed_container",
+            "pod_crashloopbackoff",
+            "db_connection_pool_exhausted",
+            "high_api_latency"
+          ],
+          "ranks": [],
+          "ms": 1.13
+        },
+        {
+          "id": "INC-017",
+          "expected": [
+            "message_queue_backlog"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "load_balancer_unhealthy_targets",
+            "oom_killed_container",
+            "config_change_regression",
+            "log_pipeline_delay"
+          ],
+          "ranks": [],
+          "ms": 0.79
+        },
+        {
+          "id": "INC-018",
+          "expected": [
+            "network_packet_loss"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "high_api_latency",
+            "network_packet_loss",
+            "memory_leak",
+            "pod_crashloopbackoff"
+          ],
+          "ranks": [
+            3
+          ],
+          "ms": 0.76
+        },
+        {
+          "id": "INC-019",
+          "expected": [
+            "oom_killed_container"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "slow_database_queries",
+            "high_api_latency",
+            "config_change_regression",
+            "redis_cache_cold_start"
+          ],
+          "ranks": [],
+          "ms": 1.01
+        },
+        {
+          "id": "INC-020",
+          "expected": [
+            "pod_crashloopbackoff"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_cpu_usage",
+            "config_change_regression",
+            "slow_database_queries",
+            "high_api_latency"
+          ],
+          "ranks": [],
+          "ms": 0.6
+        },
+        {
+          "id": "INC-021",
+          "expected": [
+            "rate_limit_429_spike"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "slow_database_queries",
+            "oom_killed_container",
+            "rate_limit_429_spike"
+          ],
+          "ranks": [
+            5
+          ],
+          "ms": 0.7
+        },
+        {
+          "id": "INC-022",
+          "expected": [
+            "redis_cache_cold_start"
+          ],
+          "top5": [
+            "rate_limit_429_spike",
+            "redis_cache_cold_start",
+            "high_cpu_usage",
+            "slow_database_queries",
+            "expired_api_credentials"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.98
+        },
+        {
+          "id": "INC-023",
+          "expected": [
+            "slow_database_queries"
+          ],
+          "top5": [
+            "high_api_latency",
+            "slow_database_queries",
+            "high_cpu_usage",
+            "load_balancer_unhealthy_targets",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.83
+        },
+        {
+          "id": "INC-024",
+          "expected": [
+            "ssl_certificate_expiry"
+          ],
+          "top5": [
+            "ssl_certificate_expiry",
+            "high_api_latency",
+            "expired_api_credentials",
+            "network_packet_loss",
+            "dns_resolution_failure"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.95
+        },
+        {
+          "id": "INC-025",
+          "expected": [
+            "third_party_api_outage"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_api_latency",
+            "config_change_regression",
+            "expired_api_credentials",
+            "slow_database_queries"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.72
+        },
+        {
+          "id": "INC-026",
+          "expected": [
+            "autoscaling_not_triggering"
+          ],
+          "top5": [
+            "expired_api_credentials",
+            "db_connection_pool_exhausted",
+            "autoscaling_not_triggering",
+            "high_cpu_usage",
+            "network_packet_loss"
+          ],
+          "ranks": [
+            3
+          ],
+          "ms": 0.84
+        },
+        {
+          "id": "INC-027",
+          "expected": [
+            "config_change_regression"
+          ],
+          "top5": [
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "failed_deployment",
+            "pod_crashloopbackoff"
+          ],
+          "ranks": [],
+          "ms": 0.75
+        },
+        {
+          "id": "INC-028",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "memory_leak",
+            "db_connection_pool_exhausted",
+            "network_packet_loss",
+            "high_api_latency",
+            "load_balancer_unhealthy_targets"
+          ],
+          "ranks": [],
+          "ms": 0.7
+        },
+        {
+          "id": "INC-029",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "high_api_latency",
+            "config_change_regression",
+            "memory_leak",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.03
+        },
+        {
+          "id": "INC-030",
+          "expected": [
+            "db_connection_pool_exhausted"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "rate_limit_429_spike",
+            "high_api_latency",
+            "high_cpu_usage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.65
+        }
+      ]
+    },
+    "bm25-40-60": {
+      "metrics": {
+        "hit@1": 0.3,
+        "hit@3": 0.5333,
+        "hit@5": 0.5667,
+        "mrr@5": 0.4122,
+        "recall@5": 0.5667,
+        "ndcg@5": 0.4514
+      },
+      "cases": [
+        {
+          "id": "INC-001",
+          "expected": [
+            "autoscaling_not_triggering"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "expired_api_credentials",
+            "load_balancer_unhealthy_targets",
+            "third_party_api_outage"
+          ],
+          "ranks": [],
+          "ms": 0.83
+        },
+        {
+          "id": "INC-002",
+          "expected": [
+            "config_change_regression"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "redis_cache_cold_start",
+            "high_api_latency",
+            "log_pipeline_delay",
+            "autoscaling_not_triggering"
+          ],
+          "ranks": [],
+          "ms": 0.79
+        },
+        {
+          "id": "INC-003",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "slow_database_queries",
+            "high_api_latency",
+            "memory_leak",
+            "db_connection_pool_exhausted",
+            "expired_api_credentials"
+          ],
+          "ranks": [],
+          "ms": 0.7
+        },
+        {
+          "id": "INC-004",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "db_connection_pool_exhausted",
+            "message_queue_backlog",
+            "third_party_api_outage",
+            "expired_api_credentials"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.81
+        },
+        {
+          "id": "INC-005",
+          "expected": [
+            "db_connection_pool_exhausted"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "memory_leak",
+            "autoscaling_not_triggering",
+            "high_api_latency",
+            "database_deadlocks"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.78
+        },
+        {
+          "id": "INC-006",
+          "expected": [
+            "disk_io_saturation"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "high_cpu_usage",
+            "disk_space_full",
+            "log_pipeline_delay"
+          ],
+          "ranks": [],
+          "ms": 0.99
+        },
+        {
+          "id": "INC-007",
+          "expected": [
+            "disk_space_full"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "database_replication_lag",
+            "slow_database_queries",
+            "third_party_api_outage",
+            "config_change_regression"
+          ],
+          "ranks": [],
+          "ms": 0.96
+        },
+        {
+          "id": "INC-008",
+          "expected": [
+            "dns_resolution_failure"
+          ],
+          "top5": [
+            "dns_resolution_failure",
+            "expired_api_credentials",
+            "third_party_api_outage",
+            "redis_cache_cold_start",
+            "network_packet_loss"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.3
+        },
+        {
+          "id": "INC-009",
+          "expected": [
+            "expired_api_credentials"
+          ],
+          "top5": [
+            "expired_api_credentials",
+            "high_api_latency",
+            "redis_cache_cold_start",
+            "slow_database_queries",
+            "third_party_api_outage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.88
+        },
+        {
+          "id": "INC-010",
+          "expected": [
+            "failed_deployment"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "config_change_regression",
+            "third_party_api_outage",
+            "high_cpu_usage"
+          ],
+          "ranks": [],
+          "ms": 0.93
+        },
+        {
+          "id": "INC-011",
+          "expected": [
+            "file_descriptor_exhaustion"
+          ],
+          "top5": [
+            "network_packet_loss",
+            "file_descriptor_exhaustion",
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "high_cpu_usage"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.96
+        },
+        {
+          "id": "INC-012",
+          "expected": [
+            "high_api_latency"
+          ],
+          "top5": [
+            "high_api_latency",
+            "third_party_api_outage",
+            "network_packet_loss",
+            "memory_leak",
+            "log_pipeline_delay"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.18
+        },
+        {
+          "id": "INC-013",
+          "expected": [
+            "high_cpu_usage"
+          ],
+          "top5": [
+            "disk_space_full",
+            "high_cpu_usage",
+            "config_change_regression",
+            "db_connection_pool_exhausted",
+            "memory_leak"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 1.44
+        },
+        {
+          "id": "INC-014",
+          "expected": [
+            "load_balancer_unhealthy_targets"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_api_latency",
+            "config_change_regression",
+            "slow_database_queries",
+            "high_cpu_usage"
+          ],
+          "ranks": [],
+          "ms": 0.8
+        },
+        {
+          "id": "INC-015",
+          "expected": [
+            "log_pipeline_delay"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "log_pipeline_delay",
+            "db_connection_pool_exhausted",
+            "autoscaling_not_triggering",
+            "memory_leak"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.56
+        },
+        {
+          "id": "INC-016",
+          "expected": [
+            "memory_leak"
+          ],
+          "top5": [
+            "disk_space_full",
+            "oom_killed_container",
+            "pod_crashloopbackoff",
+            "db_connection_pool_exhausted",
+            "high_api_latency"
+          ],
+          "ranks": [],
+          "ms": 1.14
+        },
+        {
+          "id": "INC-017",
+          "expected": [
+            "message_queue_backlog"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "load_balancer_unhealthy_targets",
+            "oom_killed_container",
+            "config_change_regression",
+            "log_pipeline_delay"
+          ],
+          "ranks": [],
+          "ms": 0.84
+        },
+        {
+          "id": "INC-018",
+          "expected": [
+            "network_packet_loss"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "high_api_latency",
+            "network_packet_loss",
+            "memory_leak",
+            "pod_crashloopbackoff"
+          ],
+          "ranks": [
+            3
+          ],
+          "ms": 0.78
+        },
+        {
+          "id": "INC-019",
+          "expected": [
+            "oom_killed_container"
+          ],
+          "top5": [
+            "high_cpu_usage",
+            "slow_database_queries",
+            "high_api_latency",
+            "config_change_regression",
+            "redis_cache_cold_start"
+          ],
+          "ranks": [],
+          "ms": 1.02
+        },
+        {
+          "id": "INC-020",
+          "expected": [
+            "pod_crashloopbackoff"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_cpu_usage",
+            "config_change_regression",
+            "slow_database_queries",
+            "high_api_latency"
+          ],
+          "ranks": [],
+          "ms": 0.64
+        },
+        {
+          "id": "INC-021",
+          "expected": [
+            "rate_limit_429_spike"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "high_api_latency",
+            "slow_database_queries",
+            "oom_killed_container",
+            "rate_limit_429_spike"
+          ],
+          "ranks": [
+            5
+          ],
+          "ms": 0.75
+        },
+        {
+          "id": "INC-022",
+          "expected": [
+            "redis_cache_cold_start"
+          ],
+          "top5": [
+            "rate_limit_429_spike",
+            "redis_cache_cold_start",
+            "high_cpu_usage",
+            "slow_database_queries",
+            "expired_api_credentials"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.81
+        },
+        {
+          "id": "INC-023",
+          "expected": [
+            "slow_database_queries"
+          ],
+          "top5": [
+            "high_api_latency",
+            "slow_database_queries",
+            "high_cpu_usage",
+            "load_balancer_unhealthy_targets",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            2
+          ],
+          "ms": 0.84
+        },
+        {
+          "id": "INC-024",
+          "expected": [
+            "ssl_certificate_expiry"
+          ],
+          "top5": [
+            "ssl_certificate_expiry",
+            "high_api_latency",
+            "expired_api_credentials",
+            "network_packet_loss",
+            "dns_resolution_failure"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.94
+        },
+        {
+          "id": "INC-025",
+          "expected": [
+            "third_party_api_outage"
+          ],
+          "top5": [
+            "third_party_api_outage",
+            "high_api_latency",
+            "config_change_regression",
+            "expired_api_credentials",
+            "slow_database_queries"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.68
+        },
+        {
+          "id": "INC-026",
+          "expected": [
+            "autoscaling_not_triggering"
+          ],
+          "top5": [
+            "expired_api_credentials",
+            "db_connection_pool_exhausted",
+            "autoscaling_not_triggering",
+            "high_cpu_usage",
+            "network_packet_loss"
+          ],
+          "ranks": [
+            3
+          ],
+          "ms": 0.83
+        },
+        {
+          "id": "INC-027",
+          "expected": [
+            "config_change_regression"
+          ],
+          "top5": [
+            "high_api_latency",
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "failed_deployment",
+            "pod_crashloopbackoff"
+          ],
+          "ranks": [],
+          "ms": 0.77
+        },
+        {
+          "id": "INC-028",
+          "expected": [
+            "database_deadlocks"
+          ],
+          "top5": [
+            "memory_leak",
+            "db_connection_pool_exhausted",
+            "network_packet_loss",
+            "high_api_latency",
+            "load_balancer_unhealthy_targets"
+          ],
+          "ranks": [],
+          "ms": 0.81
+        },
+        {
+          "id": "INC-029",
+          "expected": [
+            "database_replication_lag"
+          ],
+          "top5": [
+            "database_replication_lag",
+            "high_api_latency",
+            "config_change_regression",
+            "memory_leak",
+            "db_connection_pool_exhausted"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 1.27
+        },
+        {
+          "id": "INC-030",
+          "expected": [
+            "db_connection_pool_exhausted"
+          ],
+          "top5": [
+            "db_connection_pool_exhausted",
+            "slow_database_queries",
+            "rate_limit_429_spike",
+            "high_api_latency",
+            "high_cpu_usage"
+          ],
+          "ranks": [
+            1
+          ],
+          "ms": 0.69
+        }
+      ]
+    }
+  }
+}

@@ -25,7 +25,7 @@ def require_login() -> None:
     """Shared-password gate. Only active when UI_PASSWORD is set, so local use needs no login.
 
     Set it for any internet-facing deployment: the UI can start investigations (which spend
-    LLM quota), approve tickets and reset incidents, and the API behind it has no auth of its own.
+    LLM quota), approve tickets and reset incidents, and still need an individual API token.
     """
     if not UI_PASSWORD or st.session_state.get("authed"):
         return
@@ -42,6 +42,10 @@ def require_login() -> None:
 
 
 require_login()
+token = st.sidebar.text_input("Personal API token", type="password", key="api_token")
+if not token:
+    st.info("Enter your personal API token in the sidebar to load the incident queue.")
+    st.stop()
 
 SEVERITY_COLORS = {"P1": "red", "P2": "orange", "P3": "blue"}
 STATUS_META = {
@@ -54,7 +58,7 @@ STATUS_META = {
 
 def api(method: str, path: str, **kwargs):
     try:
-        response = httpx.request(method, API + path, timeout=300, **kwargs)
+        response = httpx.request(method, API + path, timeout=300, headers={"Authorization": "Bearer " + token}, **kwargs)
     except httpx.HTTPError as e:
         st.error(
             f"Cannot reach the API at {API}. Is it running? ({type(e).__name__})",
@@ -241,11 +245,19 @@ def _bar_option(incidents: list[dict], active_service: str, is_dark: bool) -> di
 
 
 def show_review(iid: str, info: dict) -> None:
+    revision = info["review_id"]
+    with st.expander("Observed metrics and retrieval evidence"):
+        st.json(info.get("metrics", {}))
+        for rank, (name, hit) in enumerate(info.get("matches", {}).items(), 1):
+            st.text(f"{rank}. {name} / {hit.get('best_matching_section', 'No section')}")
+            st.caption(", ".join(hit.get("matched_terms", [])))
+            st.text(hit.get("snippet", ""))
+        st.text(info["ticket_draft"]["description"])
     a, candidates, draft = info["analysis"], info["candidates"], info["ticket_draft"]
 
     if a.get("declined"):
         st.error(
-            "The model judged that none of the 5 candidate runbooks fit the evidence well enough, "
+            "Evidence was insufficient for a reliable recommendation, "
             "rather than forcing a guess. Keep the default to file a manual triage escalation ticket, "
             "or pick a runbook on the right to override.",
             title="Manual triage recommended",
@@ -295,12 +307,13 @@ def show_review(iid: str, info: dict) -> None:
             f"All log lines ({len(info.get('logs', []))})",
         ])
         with tab_evidence:
-            for line in a["evidence"]:
+            for i, line in zip(a["citations"], a["evidence"]):
+                st.caption(f"Log line {i}")
                 st.code(line, language=None)
         with tab_comparison:
             st.write(a["comparison"])
         with tab_logs:
-            st.code("\n".join(info.get("logs", [])), language=None)
+            st.code("\n".join(f"{i}. {line}" for i, line in enumerate(info.get("logs", []), 1)), language=None)
 
     with right_col:
         with st.container(border=True):
@@ -323,7 +336,7 @@ def show_review(iid: str, info: dict) -> None:
                 options,
                 index=options.index(a["runbook"]),
                 format_func=label,
-                key=f"runbook_{iid}",
+                key=f"runbook_{revision}",
                 help="Pick any of the 5 retrieved runbooks; fix steps below update automatically.",
             )
             if a.get("declined"):
@@ -345,19 +358,21 @@ def show_review(iid: str, info: dict) -> None:
                 "Ticket title",
                 value=draft["title"],
                 max_chars=120,
-                key=f"title_{iid}",
+                key=f"title_{revision}",
                 help="Editable summary for the filed ticket (5–120 characters).",
             )
             st.caption(f"{len(title.strip())}/120 characters")
 
+            reason = st.text_area("Review notes (required for a correction)", max_chars=500, key=f"note_{revision}")
+            review = {"review_id": revision, "reason": reason}
             approve_col, reject_col = st.columns(2)
             if approve_col.button(
-                "Approve and create ticket",
+                "Approve and create ticket", key=f"approve_{revision}",
                 type="primary",
                 icon=":material/check_circle:",
                 width="stretch",
             ):
-                body = {"approved": True}
+                body = {**review, "approved": True}
                 if runbook != a["runbook"]:
                     body["runbook"] = runbook
                 if title != draft["title"]:
@@ -365,11 +380,11 @@ def show_review(iid: str, info: dict) -> None:
                 api("POST", f"/incidents/{iid}/decision", json=body)
                 st.rerun()
             if reject_col.button(
-                "Reject (no ticket)",
+                "Reject (no ticket)", key=f"reject_{revision}",
                 icon=":material/cancel:",
                 width="stretch",
             ):
-                api("POST", f"/incidents/{iid}/decision", json={"approved": False})
+                api("POST", f"/incidents/{iid}/decision", json={**review, "approved": False})
                 st.rerun()
 
 
@@ -563,6 +578,9 @@ if info["status"] == "new":
             st.rerun()
 elif info["status"] == "awaiting_approval":
     show_review(iid, info)
+    if st.button("Discard draft and reset (admin)", key="discard"):
+        api("DELETE", f"/incidents/{iid}")
+        st.rerun()
 else:
     if info["status"] == "unknown":
         st.warning("This incident has an incomplete run. Reset it to investigate again.", icon=":material/warning:")

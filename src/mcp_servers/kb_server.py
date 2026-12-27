@@ -17,7 +17,16 @@ except ModuleNotFoundError:  # mcp 2.x renamed FastMCP to MCPServer
     from mcp.server.mcpserver import MCPServer as _Server
     from mcp.server.mcpserver.exceptions import ToolError
 
-from src.rag.retriever import hybrid_search
+import os
+from src.rag.retriever import search, tokenize
+from src.rag.ingest import load_chunks, CHROMA_DIR, get_vectorstore
+
+
+def index_info():
+    count = 0
+    if (CHROMA_DIR / "chroma.sqlite3").exists():
+        count = len(get_vectorstore().get(include=[])["ids"])
+    return {"chunks": len(load_chunks()), "indexed": count, "mode": os.getenv("SEARCH_MODE", "hybrid")}
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNBOOK_DIR = ROOT / "data" / "runbooks"
@@ -27,6 +36,12 @@ mcp = _Server("knowledge-base")
 
 def _runbook_names() -> list[str]:
     return sorted(p.stem for p in RUNBOOK_DIR.glob("*.md"))
+
+
+@mcp.tool()
+def index_status() -> dict:
+    """Inspect lexical corpus and persisted vectors."""
+    return index_info()
 
 
 @mcp.tool()
@@ -53,11 +68,12 @@ def search_runbooks(query: str, limit: int = 4) -> list[dict]:
         raise ToolError("limit must be between 1 and 10.")
 
     best: dict = {}                      # one entry per runbook, best chunk first
-    for d in hybrid_search(query, k=20):
+    for d in search(query, os.getenv("SEARCH_MODE", "hybrid"), k=int(os.getenv("SEARCH_DEPTH", "20"))):
         best.setdefault(d.metadata["runbook"], d)
     top = list(best.values())[:max(limit, 3)]
     return [{"runbook": d.metadata["runbook"],
              "best_matching_section": d.metadata["section"],
+             "matched_terms": sorted(set(tokenize(query)) & set(tokenize(d.page_content))),
              "snippet": d.page_content[:300],
              "next_step": "call get_runbook to read the full runbook"} for d in top]
 

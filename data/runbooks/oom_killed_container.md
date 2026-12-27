@@ -19,6 +19,9 @@
 4. Verify that resource limits are correctly configured.
 5. Check for memory leaks or fragmentation in applications.
 
+## Distinguishing evidence
+Look for OOMKilled, exit 137 and memory limit events together. Exit code alone is ambiguous.
+
 ## Fix
 1. Increase memory allocation for the container.
 2. Limit the number of memory-intensive processes or services.

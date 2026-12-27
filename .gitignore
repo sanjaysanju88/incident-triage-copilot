@@ -9,3 +9,7 @@ data/tickets/
 *.db
 *.sqlite-shm
 *.sqlite-wal
+
+*.sqlite.*.lock
+*.json.lock
+*.json.tmp
